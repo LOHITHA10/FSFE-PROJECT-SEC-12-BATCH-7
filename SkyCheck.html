@@ -1,0 +1,4755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SkyCheck is an online airline check-in portal: find your booking, choose passengers and seats, and get your boarding pass.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&display=swap">
+  <title>SkyCheck | Airlines Online Check-In Portal</title>
+  <style>
+:root {
+  --navy: #0c0c0d;        /* centurion black */
+  --navy-2: #1b1b1d;
+  --navy-3: #8c7237;
+  --gold: #c2a566;
+  --gold-dark: #8c7237;
+  --gold-soft: #f4efe3;
+  --ivory: #f7f5f0;
+  --card: #ffffff;
+  --ink: #17171a;
+  --muted: #6d6a62;
+  --line: #e7e2d6;
+  --line-2: #d8d1c0;
+  --ok: #3f6b4f;
+  --ok-bg: #f1f5f1;
+  --warn: #7a5c1e;
+  --warn-bg: #f8f3e6;
+  --bad: #9c3a32;
+  --bad-bg: #f9efed;
+  --info-bg: #f3efe5;
+  --serif: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--ivory);
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.container { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+.container.wide { max-width: 1100px; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.center { text-align: center; }
+
+.ico { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.17em; }
+
+/* ================= HERO ================= */
+.hero {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  padding-bottom: 150px;
+  background: linear-gradient(170deg, #06142a 0%, var(--navy) 45%, var(--navy-2) 100%);
+}
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.sky { position: absolute; inset: 0; pointer-events: none; }
+.glow { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; }
+.g1 { width: 420px; height: 420px; left: -120px; top: -80px; background: #2a5ea8; animation: breathe 14s ease-in-out infinite; }
+.g2 { width: 360px; height: 360px; right: -100px; top: 120px; background: #7a5f2a; opacity: .35; animation: breathe 18s ease-in-out infinite reverse; }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+.hero-plane { position: absolute; top: 38%; left: -80px; width: 54px; height: 54px; fill: none; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; opacity: .9; animation: cross 18s linear infinite; }
+@keyframes cross {
+  0%   { transform: translate(0, 40px) rotate(42deg); }
+  50%  { transform: translate(50vw, -10px) rotate(45deg); }
+  100% { transform: translate(calc(100vw + 160px), -80px) rotate(50deg); }
+}
+
+.nav { position: relative; display: flex; justify-content: space-between; align-items: center; padding-top: 20px; padding-bottom: 20px; }
+.brand { color: #fff; text-decoration: none; font-family: var(--serif); font-weight: 700; font-size: 1.4rem; letter-spacing: .3px; display: flex; align-items: center; gap: 10px; }
+.logo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; border: 1px solid rgba(200, 161, 90, .7); color: var(--gold); }
+.logo .ico { transform: rotate(45deg); }
+.links { display: flex; gap: 24px; }
+.links a { color: #cdd8e8; text-decoration: none; font-weight: 500; font-size: .92rem; padding: 4px 0; border-bottom: 1px solid transparent; }
+.links a:hover { color: #fff; border-bottom-color: var(--gold); }
+
+.hero-inner { position: relative; padding-top: 38px; text-align: center; }
+.eyebrow { margin: 0 0 14px; color: var(--gold); text-transform: uppercase; letter-spacing: .22em; font-size: .78rem; font-weight: 600; }
+.hero h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 3rem; line-height: 1.12; letter-spacing: .3px; }
+.tagline { font-family: var(--serif); font-style: italic; font-size: 1.35rem; margin: 14px 0 8px; color: #e9d6a8; }
+.sub { max-width: 560px; margin: 0 auto 28px; color: #bccbe0; }
+
+.stats { list-style: none; padding: 0; margin: 44px auto 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; max-width: 820px; border-top: 1px solid rgba(255, 255, 255, .16); }
+.stats li { padding: 18px 12px 0; border-right: 1px solid rgba(255, 255, 255, .12); }
+.stats li:last-child { border-right: none; }
+.stats strong { display: block; font-family: var(--serif); font-size: 1.6rem; color: #fff; }
+.stats span { font-size: .8rem; color: #a9bad2; }
+
+/* ================= PANEL ================= */
+.panel {
+  position: relative;
+  z-index: 2;
+  margin-top: -100px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 28px 32px 34px;
+  box-shadow: 0 24px 50px rgba(8, 24, 48, .18);
+  scroll-margin-top: 16px;
+}
+
+.stepper { list-style: none; display: flex; justify-content: space-between; margin: 0 0 28px; padding: 0 0 22px; border-bottom: 1px solid var(--line); gap: 6px; }
+.stepper li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; color: var(--muted); font-size: .8rem; position: relative; text-align: center; }
+.stepper li:not(:last-child)::after { content: ""; position: absolute; top: 15px; left: calc(50% + 20px); right: calc(-50% + 20px); height: 2px; background: var(--line); }
+.stepper .dot { width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 1.5px solid var(--line-2); display: grid; place-items: center; font-weight: 600; font-size: .85rem; position: relative; z-index: 1; transition: all .3s; }
+.stepper li.current { color: var(--navy); font-weight: 600; }
+.stepper li.current .dot { border-color: var(--navy); background: var(--navy); color: #fff; box-shadow: 0 0 0 5px var(--info-bg); }
+.stepper li.done .dot { border-color: var(--gold); background: var(--gold); color: var(--navy); }
+.stepper li.done::after { background: var(--gold); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.layout.has-summary { grid-template-columns: minmax(0, 1fr) 300px; }
+
+.step { animation: rise .4s ease; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.step h2 { margin: 0 0 4px; font-family: var(--serif); font-size: 1.65rem; color: var(--navy); font-weight: 700; }
+.step h2:focus { outline: none; }
+.sub-h { margin: 26px 0 8px; font-size: 1.02rem; color: var(--navy); font-weight: 700; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.hint { color: var(--muted); margin: 0 0 20px; }
+.note { color: var(--muted); font-size: .82rem; margin: 4px 0 0; }
+
+/* ================= SUMMARY ================= */
+.summary { align-self: start; position: sticky; top: 16px; background: var(--navy); color: #e7eef8; border-radius: 14px; padding: 20px 20px 18px; border-top: 3px solid var(--gold); }
+.summary h3 { margin: 0 0 12px; font-family: var(--serif); font-size: 1.1rem; color: #fff; }
+.summary h4 { margin: 18px 0 6px; font-size: .72rem; text-transform: uppercase; letter-spacing: .14em; color: var(--gold); }
+.s-route { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-family: var(--serif); font-size: 1.7rem; font-weight: 700; color: #fff; }
+.s-route .ico { color: var(--gold); transform: rotate(45deg); font-size: 1.1rem; }
+.s-line { margin: 2px 0; font-size: .9rem; color: #cbd7e8; }
+.s-count { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .14); font-size: .88rem; color: #cbd7e8; }
+.s-count strong { color: #fff; font-variant-numeric: tabular-nums; }
+.s-pax { list-style: none; margin: 0; padding: 0; font-size: .9rem; }
+.s-pax li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; }
+.s-pax .tag { font-size: .75rem; padding: 1px 9px; border-radius: 999px; background: rgba(255, 255, 255, .12); color: #fff; }
+.s-pax .tag.gold { background: var(--gold); color: var(--navy); font-weight: 600; }
+
+/* ================= FORMS ================= */
+.field { margin-bottom: 16px; }
+label, .label { display: block; font-weight: 600; margin-bottom: 6px; font-size: .9rem; color: var(--ink); }
+input[type="text"], input[type="tel"], input[type="email"], input[type="date"], select {
+  width: 100%; padding: 12px 13px; font: inherit; color: var(--ink);
+  border: 1px solid var(--line-2); border-radius: 10px; background: #fff;
+  transition: border-color .2s, box-shadow .2s;
+}
+input[readonly] { background: #f1f3f6; color: var(--muted); }
+input:focus, select:focus, button:focus-visible, summary:focus-visible, a:focus-visible {
+  outline: none; border-color: var(--navy-3); box-shadow: 0 0 0 4px rgba(200, 161, 90, .35);
+}
+input[aria-invalid="true"] { border-color: var(--bad); background: var(--bad-bg); }
+.error { color: var(--bad); font-size: .85rem; margin: 5px 0 0; }
+.error:empty { display: none; }
+.form-error { background: var(--bad-bg); padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.field.check { display: grid; grid-template-columns: 22px 1fr; gap: 0 10px; align-items: start; margin-bottom: 10px; }
+.field.check input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--navy); }
+.field.check label { margin: 0; font-weight: 400; }
+
+.segmented { border: 1px solid var(--line-2); border-radius: 12px; padding: 4px; display: inline-flex; gap: 4px; margin: 0 0 20px; background: #f6f4ee; }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented label { margin: 0; padding: 9px 16px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: .88rem; color: var(--muted); transition: all .2s; }
+.segmented input:checked + label { background: var(--navy); color: #fff; box-shadow: 0 2px 6px rgba(11, 31, 58, .25); }
+.segmented input:focus-visible + label { box-shadow: 0 0 0 4px rgba(200, 161, 90, .45); }
+
+/* Buttons */
+.btn { font: inherit; font-weight: 600; padding: 12px 22px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; text-decoration: none; display: inline-block; transition: transform .15s, background .2s, box-shadow .2s; }
+.btn:hover { transform: translateY(-1px); }
+.btn.primary { background: var(--navy); color: #fff; box-shadow: 0 4px 12px rgba(11, 31, 58, .25); }
+.btn.primary:hover { background: var(--navy-2); }
+.btn.wide { width: 100%; padding: 14px; font-size: 1.02rem; }
+.btn.secondary { background: #fff; color: var(--navy); border-color: var(--line-2); }
+.btn.secondary:hover { border-color: var(--navy); background: var(--info-bg); }
+.btn.gold { background: var(--gold); color: var(--navy); padding: 14px 32px; font-size: 1.02rem; box-shadow: 0 8px 20px rgba(0, 0, 0, .25); }
+.btn.gold:hover { background: #d6b06a; }
+.btn.link { background: none; color: var(--navy-3); padding: 6px 0; text-decoration: underline; font-weight: 500; }
+.actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 26px; }
+.actions-right { display: flex; gap: 10px; }
+
+/* Demo box */
+.demo { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 14px; }
+.demo summary { cursor: pointer; font-weight: 600; color: var(--navy-3); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; margin-bottom: 8px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { background: #f6f4ee; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+
+/* ================= TRIP ================= */
+.notice { padding: 12px 14px; border-radius: 10px; margin: 14px 0; font-size: .93rem; border-left: 4px solid transparent; }
+.notice.open { background: var(--ok-bg); color: var(--ok); border-left-color: var(--ok); }
+.notice.warn { background: var(--warn-bg); color: var(--warn); border-left-color: #d49a1a; }
+.notice.closed { background: var(--bad-bg); color: var(--bad); border-left-color: var(--bad); }
+.notice.info { background: var(--info-bg); color: var(--navy-2); border-left-color: var(--navy-3); }
+
+.flight-card { border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-top: 8px; background: linear-gradient(180deg, #fff, #fbf9f4); }
+.route { display: flex; align-items: center; gap: 14px; }
+.route .city { display: flex; flex-direction: column; min-width: 92px; }
+.route .city.right { text-align: right; align-items: flex-end; }
+.route .code { font-family: var(--serif); font-size: 2.2rem; font-weight: 700; letter-spacing: 1px; line-height: 1.1; color: var(--navy); }
+.route .name { color: var(--muted); font-size: .88rem; }
+
+.plane { flex: 1; position: relative; height: 28px; color: var(--gold-dark); }
+.plane .line { position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px dashed var(--line-2); }
+.plane .icon { position: absolute; top: 0; left: 0; line-height: 28px; animation: fly 4.5s ease-in-out infinite; }
+.plane .icon .ico { font-size: 1.35rem; transform: rotate(45deg); }
+@keyframes fly {
+  0%   { left: 0; opacity: 0; }
+  12%  { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { left: calc(100% - 1.4rem); opacity: 0; }
+}
+
+.details { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px 18px; margin: 20px 0 0; }
+.details dt { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
+.details dd { margin: 2px 0 0; font-weight: 600; color: var(--ink); }
+
+.paxlist { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.paxlist li { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px; background: #fff; }
+.paxlist label { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 600; cursor: pointer; }
+.paxlist input { width: 18px; height: 18px; accent-color: var(--navy); }
+.paxlist .meta { font-weight: 400; color: var(--muted); font-size: .85rem; }
+.paxlist li.off { background: #f6f4ee; }
+.chip { display: inline-block; font-size: .74rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.chip.ok { background: var(--ok-bg); color: var(--ok); }
+.chip.soon { background: var(--warn-bg); color: var(--warn); }
+.chip.later { background: #eceff3; color: var(--muted); }
+.chip.gold { background: var(--gold-soft); color: var(--gold-dark); }
+
+/* ================= PASSENGER CARDS ================= */
+.paxcard { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 6px; margin: 16px 0 0; background: #fcfbf8; }
+.paxcard legend { font-family: var(--serif); font-weight: 700; color: var(--navy); padding: 0 8px; font-size: 1.02rem; }
+.paxcard legend span { font-family: system-ui, sans-serif; font-weight: 500; font-size: .8rem; color: var(--muted); margin-left: 6px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 16px; }
+
+/* ================= SEATS ================= */
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.pill { font: inherit; border: 1px solid var(--line-2); background: #fff; border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: .88rem; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
+.pill .seatchip { font-size: .75rem; padding: 1px 8px; border-radius: 999px; background: #eceff3; color: var(--muted); }
+.pill[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: 0 0 0 4px var(--info-bg); }
+.pill[aria-pressed="true"] .seatchip { background: var(--gold); color: var(--navy); }
+.pill .seatchip.set { background: var(--gold-soft); color: var(--gold-dark); }
+
+.seatmap-wrap { max-width: 340px; margin: 0 auto; border: 2px solid var(--line-2); border-radius: 70px 70px 18px 18px; padding: 10px 20px 18px; background: #f9fafc; }
+.nose { text-align: center; font-size: .72rem; color: var(--muted); padding: 8px 0 10px; text-transform: uppercase; letter-spacing: .14em; }
+.seatmap { display: grid; grid-template-columns: 26px repeat(3, 1fr) 18px repeat(3, 1fr); gap: 6px; align-items: center; }
+.seatmap .colhead, .seatmap .rowno { text-align: center; font-size: .74rem; color: var(--muted); font-weight: 600; }
+.seat { height: 34px; border-radius: 8px 8px 4px 4px; border: 1px solid var(--navy-3); background: #fff; color: var(--navy); font: inherit; font-size: .74rem; font-weight: 600; cursor: pointer; padding: 0; transition: transform .12s, background .2s; }
+.seat.xl { background: var(--gold-soft); border-color: var(--gold); color: var(--gold-dark); }
+.seat:hover:not(:disabled) { transform: translateY(-2px); background: var(--info-bg); }
+.seat.xl:hover:not(:disabled) { background: #f0dfb8; }
+.seat:disabled { background: #e8ebef; border-color: #d3d9e0; color: #9aa6b4; cursor: not-allowed; }
+.seat.other { background: var(--navy-3); border-color: var(--navy-3); color: #fff; opacity: .75; }
+.seat.selected { background: var(--navy); border-color: var(--navy); color: #fff; box-shadow: 0 0 0 3px rgba(200, 161, 90, .55); }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 14px; font-size: .78rem; color: var(--muted); }
+.legend .lg { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; border: 1px solid var(--navy-3); background: #fff; }
+.lg.xl { background: var(--gold-soft); border-color: var(--gold); }
+.lg.taken { background: #e8ebef; border-color: #d3d9e0; }
+.lg.sel { background: var(--navy); border-color: var(--navy); }
+#seatNote { font-weight: 600; color: var(--navy); min-height: 1.3em; margin-top: 10px; }
+
+/* ================= LOUNGE ================= */
+fieldset.lounge { border: 1px dashed var(--gold); border-radius: 12px; padding: 14px 18px 6px; margin: 22px 0 0; background: #fdfaf3; }
+fieldset.lounge legend { font-weight: 700; color: var(--gold-dark); padding: 0 8px; }
+fieldset.lounge .notice { margin: 4px 0 12px; }
+
+/* ================= REVIEW ================= */
+.review { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 8px; }
+.review .row { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: .92rem; }
+.review .row:last-child { border-bottom: none; }
+.review .k { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; padding-top: 2px; }
+.review .head { background: #f6f4ee; font-weight: 700; color: var(--navy); font-family: var(--serif); grid-template-columns: 1fr auto; }
+.review .head button { font: inherit; font-size: .82rem; border: none; background: none; color: var(--navy-3); text-decoration: underline; cursor: pointer; font-family: system-ui, sans-serif; }
+.acks { margin-top: 10px; }
+details.dg { margin: -2px 0 14px 32px; font-size: .88rem; }
+details.dg summary { cursor: pointer; color: var(--navy-3); font-weight: 500; }
+details.dg ul { margin: 8px 0; padding-left: 20px; color: var(--muted); }
+
+/* ================= BOARDING PASS ================= */
+.success { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+.success .hint { margin: 0; }
+.tick { width: 50px; height: 50px; border-radius: 50%; background: var(--navy); color: var(--gold); display: grid; place-items: center; font-size: 1.5rem; flex: none; animation: pop .5s ease; border: 2px solid var(--gold); }
+@keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+.pass { border-radius: 16px; overflow: hidden; border: 1px solid var(--navy); box-shadow: 0 12px 28px rgba(11, 31, 58, .16); background: #fff; margin-bottom: 20px; break-inside: avoid; }
+.pass-top { background: var(--navy); color: #fff; display: flex; justify-content: space-between; padding: 12px 20px; font-weight: 600; letter-spacing: .04em; border-bottom: 3px solid var(--gold); }
+.pass-top .t { font-family: var(--serif); }
+.pass-body { display: flex; align-items: stretch; }
+.pass-main { flex: 1; min-width: 0; padding: 20px; }
+.pass-name { margin: 0 0 12px; font-family: var(--serif); font-size: 1.3rem; font-weight: 700; color: var(--navy); }
+.pass-name span { font-family: system-ui, sans-serif; font-size: .78rem; font-weight: 500; color: var(--muted); margin-left: 8px; }
+.pass-qr { flex: none; width: 190px; padding: 18px; text-align: center; border-left: 2px dashed var(--line-2); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; background: #fbf9f4; }
+.pass-qr::before, .pass-qr::after { content: ""; position: absolute; left: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); border: 1px solid var(--navy); }
+.pass-qr::before { top: -12px; }
+.pass-qr::after { bottom: -12px; }
+.qrbox { width: 132px; height: 132px; background: #fff; padding: 4px; }
+.qrbox svg { width: 100%; height: 100%; display: block; }
+.counter-note { font-size: .84rem; color: var(--warn); }
+.pass-note { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; font-size: .88rem; background: var(--info-bg); color: var(--navy-2); }
+.pass-note.lounge { background: var(--gold-soft); color: #6b4f14; }
+.pass-note.lounge strong { font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+
+.pass-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.pass-actions .btn { padding: 10px 16px; font-size: .9rem; }
+.emailform { margin: 8px 0 4px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fcfbf8; }
+.emailrow { display: flex; gap: 10px; }
+.emailrow input { flex: 1; }
+
+/* Takeoff and toast */
+.takeoff { position: fixed; left: -90px; bottom: 18%; font-size: 3.2rem; color: var(--navy); opacity: 0; pointer-events: none; z-index: 50; }
+.takeoff .ico { stroke-width: 1.4; transform: rotate(45deg); }
+.takeoff.go { animation: takeoff 2.6s ease-in forwards; }
+@keyframes takeoff {
+  0%   { transform: translate(0, 0) rotate(-6deg); opacity: 1; }
+  100% { transform: translate(calc(100vw + 180px), -55vh) rotate(-20deg); opacity: 1; }
+}
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 12px 20px; border-radius: 10px; border-left: 4px solid var(--gold); box-shadow: 0 10px 26px rgba(0, 0, 0, .3); z-index: 60; max-width: min(92vw, 520px); font-size: .92rem; animation: rise .3s ease; }
+
+/* ================= INFO SECTIONS ================= */
+.info { padding: 64px 0 28px; }
+.info.alt { background: #f1eee6; margin-top: 36px; padding-bottom: 60px; }
+.info h2 { margin: 0; font-family: var(--serif); font-size: 1.9rem; text-align: center; color: var(--navy); }
+.info h2::after { content: ""; display: block; width: 56px; height: 2px; background: var(--gold); margin: 12px auto 0; }
+.lead { text-align: center; color: var(--muted); margin: 14px auto 30px; max-width: 620px; }
+.fine { text-align: center; color: var(--muted); font-size: .85rem; margin: 22px auto 0; max-width: 640px; }
+.cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.cards.six { grid-template-columns: repeat(3, 1fr); }
+.cards.four { grid-template-columns: repeat(4, 1fr); }
+.cards.three { grid-template-columns: repeat(3, 1fr); }
+.cards li { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px 20px; transition: transform .2s, box-shadow .2s, border-color .2s; }
+.cards li:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(11, 31, 58, .1); border-color: var(--gold); }
+.cards h3 { margin: 12px 0 4px; font-size: 1.05rem; color: var(--navy); }
+.cards p { margin: 0; color: var(--muted); font-size: .9rem; }
+.num { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--gold); color: var(--gold-dark); font-family: var(--serif); font-weight: 700; }
+.ico-wrap { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--gold-soft); color: var(--gold-dark); font-size: 1.2rem; }
+.faq details { background: #fff; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; padding: 0 18px; }
+.faq summary { cursor: pointer; padding: 15px 0; font-weight: 600; color: var(--navy); }
+.faq details[open] { border-color: var(--gold); }
+.faq p { margin: 0 0 16px; color: var(--muted); }
+
+.site-footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 28px 0 40px; background: var(--ivory); }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .glow, .hero-plane, .step, .tick, .toast { animation: none; }
+  .hero-plane { left: 60%; }
+  .plane .icon { animation: none; left: calc(50% - .7rem); opacity: 1; }
+  .takeoff { display: none; }
+}
+
+/* ================= TABLET / PHONE ================= */
+@media (max-width: 980px) {
+  .layout.has-summary { grid-template-columns: minmax(0, 1fr); }
+  .summary { position: static; order: -1; }
+  .cards.six, .cards.three { grid-template-columns: repeat(2, 1fr); }
+  .cards.four { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .links { display: none; }
+  .hero h1 { font-size: 2.1rem; }
+  .tagline { font-size: 1.12rem; }
+  .hero { padding-bottom: 120px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stats li:nth-child(2) { border-right: none; }
+  .panel { padding: 20px 16px 26px; margin-top: -84px; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .stepper .label { font-size: .66rem; }
+  .stepper .dot { width: 28px; height: 28px; }
+  .stepper li:not(:last-child)::after { top: 13px; left: calc(50% + 17px); right: calc(-50% + 17px); }
+  .route .code { font-size: 1.65rem; }
+  .pass-body { flex-direction: column-reverse; }
+  .pass-qr { width: auto; border-left: none; border-bottom: 2px dashed var(--line-2); }
+  .pass-qr::before, .pass-qr::after { display: none; }
+  .actions { flex-direction: column-reverse; align-items: stretch; }
+  .actions-right { flex-direction: column-reverse; }
+  .actions .btn { width: 100%; }
+  .cards.six, .cards.four, .cards.three { grid-template-columns: 1fr; }
+  .review .row { grid-template-columns: 1fr; gap: 2px; }
+  .emailrow { flex-direction: column; }
+  .segmented { display: flex; }
+  .segmented label { flex: 1; text-align: center; padding: 9px 6px; }
+}
+
+/* ================= PRINT: only the boarding passes ================= */
+@media print {
+  body { background: #fff; }
+  .hero, .stepper, .site-footer, .no-print, .success .hint, .takeoff, .info, .summary, .toast { display: none !important; }
+  .step:not(#step6) { display: none !important; }
+  .panel { border: none; box-shadow: none; padding: 0; margin: 0; }
+  .layout { display: block; }
+  .plane .icon { animation: none; left: calc(50% - .7rem); opacity: 1; }
+  .pass { box-shadow: none; }
+}
+
+
+/* ================= CENTURION THEME: black, titanium, gold hairlines, extreme minimalism ================= */
+body { font-weight: 400; letter-spacing: .005em; }
+h1, h2, h3, .brand, .route .code, .pass-name, .s-route, .stats strong { font-weight: 500 !important; letter-spacing: .02em; }
+
+/* Hero: matte black, no glows, two gold hairline layers */
+.hero { background: radial-gradient(ellipse at 50% 0%, #1f1f21 0%, #0c0c0d 62%); }
+.hero::after { height: 1px; background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent); }
+.hero::before { content: ""; position: absolute; inset: 14px; border: 1px solid rgba(194, 165, 102, .28); pointer-events: none; }
+.glow { display: none; }
+.hero-plane { stroke: var(--gold); stroke-width: .9; opacity: .75; }
+.brand { font-size: 1.35rem; text-transform: uppercase; letter-spacing: .32em; font-weight: 500; }
+.logo { border-radius: 0; width: 32px; height: 32px; border-color: var(--gold); }
+.links a { color: #b9b4a6; text-transform: uppercase; letter-spacing: .18em; font-size: .7rem; font-weight: 400; }
+.links a:hover { color: var(--gold); border-bottom-color: transparent; }
+.eyebrow { letter-spacing: .4em; font-size: .68rem; font-weight: 400; }
+.hero h1 { font-size: 3.1rem; font-weight: 400 !important; letter-spacing: .06em; }
+.tagline { color: var(--gold); font-weight: 400; font-size: 1.3rem; }
+.sub { color: #a9a597; font-size: .95rem; }
+.stats { border-top-color: rgba(194, 165, 102, .3); }
+.stats li { border-right-color: rgba(194, 165, 102, .2); }
+.stats strong { color: var(--gold); font-size: 1.35rem; }
+.stats span { color: #8f8b7e; text-transform: uppercase; letter-spacing: .14em; font-size: .64rem; }
+
+/* Panel: flat white with a gold inner frame */
+.panel { border-radius: 2px; border: 1px solid var(--line-2); box-shadow: 0 30px 60px rgba(0, 0, 0, .12); }
+.panel::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(194, 165, 102, .35); pointer-events: none; border-radius: 1px; }
+.stepper .dot { border-radius: 50%; width: 28px; height: 28px; font-weight: 400; font-size: .78rem; border-color: var(--line-2); font-family: var(--serif); }
+.stepper li { text-transform: uppercase; letter-spacing: .14em; font-size: .62rem; }
+.stepper li.current .dot { box-shadow: none; background: var(--navy); border-color: var(--navy); }
+.stepper li.current { color: var(--navy); font-weight: 600; }
+.stepper li.done .dot { background: #fff; border-color: var(--gold); color: var(--gold-dark); }
+.stepper li:not(:last-child)::after { top: 13px; height: 1px; }
+.step h2 { font-size: 1.9rem; font-weight: 400 !important; }
+.sub-h { font-weight: 600; text-transform: uppercase; letter-spacing: .16em; font-size: .72rem; color: var(--gold-dark); border-bottom-color: var(--line); }
+
+/* Summary: black card with gold edge, like a Centurion card */
+.summary { border-radius: 2px; border: 1px solid var(--gold); border-top: 1px solid var(--gold); background: linear-gradient(160deg, #1d1d1f, #0c0c0d); box-shadow: inset 0 0 0 4px #0c0c0d, inset 0 0 0 5px rgba(194, 165, 102, .35); padding: 24px 24px 20px; }
+.summary h3 { text-transform: uppercase; letter-spacing: .22em; font-size: .72rem; color: var(--gold); font-family: system-ui, sans-serif; font-weight: 500 !important; }
+.summary h4 { color: var(--gold); letter-spacing: .2em; font-size: .62rem; }
+.s-route .ico { color: var(--gold); }
+.s-line, .s-count { color: #b9b4a6; }
+.s-count { border-top-color: rgba(194, 165, 102, .25); }
+.s-pax .tag { border-radius: 0; background: transparent; border: 1px solid rgba(194, 165, 102, .4); color: #d8d1c0; }
+.s-pax .tag.gold { background: var(--gold); color: #0c0c0d; }
+
+/* Forms: underline-light, square */
+label, .label { text-transform: uppercase; letter-spacing: .12em; font-size: .66rem; font-weight: 600; color: var(--muted); }
+.field.check label, .paxlist label { text-transform: none; letter-spacing: 0; font-size: .92rem; color: var(--ink); font-weight: 400; }
+input[type="text"], input[type="tel"], input[type="email"], input[type="date"], select { border-radius: 0; border: 1px solid var(--line-2); background: #fff; padding: 13px 14px; }
+input:focus, select:focus, button:focus-visible, summary:focus-visible, a:focus-visible { border-color: var(--gold-dark); box-shadow: 0 0 0 3px rgba(194, 165, 102, .3); }
+input[readonly] { background: #f6f3ec; }
+.segmented { border-radius: 0; background: transparent; padding: 3px; }
+.segmented label { border-radius: 0; text-transform: uppercase; letter-spacing: .14em; font-size: .66rem; padding: 10px 18px; }
+.segmented input:checked + label { background: var(--navy); color: var(--gold); box-shadow: none; }
+
+/* Buttons: black with gold hairline; gold = outlined gold */
+.btn { border-radius: 0; text-transform: uppercase; letter-spacing: .18em; font-size: .72rem; font-weight: 600; padding: 15px 26px; }
+.btn:hover { transform: none; }
+.btn.primary { background: var(--navy); color: var(--gold); border: 1px solid var(--navy); box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px var(--gold); }
+.btn.primary:hover { background: #000; }
+.btn.wide { font-size: .74rem; padding: 17px; }
+.btn.secondary { border-color: var(--line-2); color: var(--ink); background: #fff; }
+.btn.secondary:hover { border-color: var(--gold-dark); background: #fff; color: var(--gold-dark); }
+.btn.gold { background: transparent; color: var(--gold); border: 1px solid var(--gold); box-shadow: none; padding: 16px 38px; }
+.btn.gold:hover { background: var(--gold); color: #0c0c0d; }
+.btn.link { text-transform: none; letter-spacing: 0; font-size: .9rem; color: var(--gold-dark); }
+
+/* Content blocks */
+th { background: transparent; border-bottom: 1px solid var(--gold); font-size: .64rem; letter-spacing: .16em; }
+.demo summary { color: var(--gold-dark); text-transform: uppercase; letter-spacing: .14em; font-size: .7rem; }
+.notice { border-radius: 0; border-left-width: 2px; }
+.notice.warn { border-left-color: var(--gold); }
+.notice.info { color: var(--ink); border-left-color: var(--gold-dark); }
+.flight-card { border-radius: 0; border: 1px solid var(--line-2); background: #fff; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 6px rgba(194, 165, 102, .4); padding: 28px; }
+.route .code { font-size: 2.4rem; font-weight: 400 !important; }
+.plane { color: var(--gold-dark); }
+.plane .line { border-top-style: solid; border-top-width: 1px; border-color: var(--line-2); }
+.details dt { letter-spacing: .16em; font-size: .62rem; }
+.details dd { font-weight: 500; }
+.paxlist li { border-radius: 0; }
+.paxlist li.off { background: #faf8f3; }
+.chip { border-radius: 0; text-transform: uppercase; letter-spacing: .12em; font-size: .6rem; font-weight: 600; padding: 3px 9px; }
+.paxcard { border-radius: 0; background: #fff; }
+.paxcard legend { font-weight: 500; font-size: 1.15rem; }
+.pill { border-radius: 0; }
+.pill[aria-pressed="true"] { box-shadow: none; background: var(--navy); }
+.pill .seatchip { border-radius: 0; }
+.seatmap-wrap { border: 1px solid var(--line-2); background: #fbfaf6; border-radius: 80px 80px 2px 2px; }
+.seat { border-radius: 4px 4px 1px 1px; border-color: var(--line-2); color: var(--ink); font-weight: 500; }
+.seat.xl { background: var(--gold-soft); border-color: var(--gold); color: var(--gold-dark); }
+.seat:hover:not(:disabled) { background: var(--gold-soft); }
+.seat:disabled { background: #efece4; border-color: #e3ded1; color: #b3ad9d; }
+.seat.other { background: #4a4a4d; border-color: #4a4a4d; opacity: .8; }
+.seat.selected { background: var(--navy); border-color: var(--navy); color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.legend .lg { border-radius: 1px; border-color: var(--line-2); }
+.lg.sel { background: var(--navy); }
+fieldset.lounge { border: 1px solid var(--gold); border-radius: 0; background: #fcfaf4; outline: 1px solid rgba(194, 165, 102, .3); outline-offset: 3px; }
+fieldset.lounge legend { text-transform: uppercase; letter-spacing: .16em; font-size: .7rem; }
+.review { border-radius: 0; }
+.review .head { background: #faf8f3; font-weight: 500; }
+.tick { border-radius: 50%; border-width: 1px; }
+
+/* Boarding pass: Centurion card look */
+.pass { border-radius: 2px; border: 1px solid var(--navy); box-shadow: 0 18px 40px rgba(0, 0, 0, .16); }
+.pass-top { background: linear-gradient(120deg, #1d1d1f, #0c0c0d); color: var(--gold); border-bottom: 1px solid var(--gold); text-transform: uppercase; letter-spacing: .24em; font-size: .72rem; font-weight: 500; padding: 14px 22px; }
+.pass-name { font-weight: 500 !important; font-size: 1.5rem; }
+.pass-qr { background: #faf8f3; border-left: 1px dashed var(--gold); }
+.pass-qr::before, .pass-qr::after { border-color: var(--navy); }
+.pass-note { border-radius: 0; background: var(--info-bg); color: var(--ink); border-left: 2px solid var(--gold-dark); }
+.pass-note.lounge { background: var(--navy); color: #e9e2cf; border-left-color: var(--gold); }
+.pass-note.lounge strong { color: var(--gold); }
+.emailform { border-radius: 0; background: #fff; }
+.toast { border-radius: 0; background: var(--navy); border-left-color: var(--gold); }
+.takeoff { color: var(--gold); }
+
+/* Info sections */
+.info h2 { font-weight: 400 !important; font-size: 2rem; letter-spacing: .04em; }
+.info h2::after { width: 40px; height: 1px; margin-top: 16px; }
+.info.alt { background: #efece3; }
+.cards li { border-radius: 0; border-color: var(--line-2); box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px rgba(194, 165, 102, .3); padding: 26px 24px; }
+.cards li:hover { transform: none; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px var(--gold); border-color: var(--line-2); }
+.cards h3 { font-weight: 500 !important; font-size: 1.25rem; }
+.num { border-radius: 0; border-width: 1px; font-weight: 500; }
+.ico-wrap { border-radius: 0; background: transparent; border: 1px solid var(--gold); color: var(--gold-dark); }
+.faq details { border-radius: 0; }
+.faq summary { color: var(--ink); }
+.site-footer { background: var(--navy); color: #8f8b7e; letter-spacing: .14em; text-transform: uppercase; font-size: .66rem; padding: 34px 0 40px; border-top: 1px solid var(--gold); }
+
+@media (max-width: 600px) {
+  .hero h1 { font-size: 2.2rem; }
+  .hero::before { inset: 8px; }
+  .brand { letter-spacing: .22em; font-size: 1.1rem; }
+  .stepper .label { font-size: .5rem; letter-spacing: .06em; }
+}
+
+/* ================= PREMIUM TOUCHES ================= */
+::selection { background: var(--gold); color: #0c0c0d; }
+html { scrollbar-color: var(--gold-dark) #0c0c0d; scrollbar-width: thin; }
+
+/* Guilloche-style engraving behind the hero (like banknote / card engraving) */
+.hero .sky::before {
+  content: ""; position: absolute; inset: 0; opacity: .16;
+  background:
+    repeating-radial-gradient(circle at 18% 110%, transparent 0 14px, rgba(194,165,102,.55) 14px 15px),
+    repeating-radial-gradient(circle at 82% -10%, transparent 0 14px, rgba(194,165,102,.45) 14px 15px);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 85%); mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+}
+.hero .sky::after {
+  content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Slow entrance of the hero text */
+.hero-inner > * { opacity: 0; transform: translateY(14px); animation: lux 1.1s cubic-bezier(.2,.7,.2,1) forwards; }
+.hero-inner > *:nth-child(1) { animation-delay: .1s; }
+.hero-inner > *:nth-child(2) { animation-delay: .25s; }
+.hero-inner > *:nth-child(3) { animation-delay: .45s; }
+.hero-inner > *:nth-child(4) { animation-delay: .6s; }
+.hero-inner > *:nth-child(5) { animation-delay: .75s; }
+.hero-inner > *:nth-child(6) { animation-delay: .85s; }
+.hero-inner > *:nth-child(7) { animation-delay: 1s; }
+@keyframes lux { to { opacity: 1; transform: none; } }
+
+/* Gold rule that draws itself */
+.rule { display: block; width: 0; height: 1px; margin: 0 auto 26px; background: linear-gradient(90deg, transparent, var(--gold), transparent); animation: draw 1.4s .8s ease forwards; }
+@keyframes draw { to { width: 160px; } }
+
+/* Gold shimmer sweep on buttons and the pass header */
+.btn.gold, .btn.primary, .pass-top { position: relative; overflow: hidden; }
+.btn.gold::after, .btn.primary::after, .pass-top::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 232, 170, .35), transparent);
+  transform: skewX(-20deg); pointer-events: none; transition: none;
+}
+.btn.gold:hover::after, .btn.primary:hover::after { animation: sweep 1s ease; }
+.pass-top::after { animation: sweep 2.4s 1.2s ease 1; }
+@keyframes sweep { to { left: 140%; } }
+
+/* Personal greeting */
+.greet { font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: var(--gold-dark); margin: 2px 0 18px; }
+
+/* Card chip on the pass, like a premium card */
+.pass-top { align-items: center; }
+.chip-mark { width: 30px; height: 22px; border-radius: 4px; margin-left: auto; margin-right: 18px; order: 1;
+  background: linear-gradient(135deg, #e6cf97, #a8873f 55%, #d9bd7c); position: relative;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+.chip-mark::before { content: ""; position: absolute; inset: 4px 9px; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; }
+.pass-top .t { order: 0; }
+.pass-top > span:last-child { order: 2; }
+.pass { background-image: radial-gradient(circle at 100% 0%, rgba(194,165,102,.12), transparent 40%); }
+.pass-note.priority { background: transparent; border: 1px solid var(--gold); border-left-width: 2px; color: var(--gold-dark); letter-spacing: .04em; }
+fieldset.prive { margin-top: 18px; }
+fieldset.prive .field.check label { font-weight: 500; }
+fieldset.prive .note { display: block; font-size: .78rem; margin-top: 1px; }
+
+/* Quiet scroll reveal for info cards */
+.cards li { animation: lux .9s ease both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+@supports not (animation-timeline: view()) { .cards li { animation: none; } }
+
+/* Gold underline that grows on hover for nav */
+.links a { position: relative; border-bottom: none !important; }
+.links a::after { content: ""; position: absolute; left: 0; bottom: -3px; width: 0; height: 1px; background: var(--gold); transition: width .35s ease; }
+.links a:hover::after { width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-inner > * { opacity: 1; transform: none; animation: none; }
+  .rule { width: 160px; animation: none; }
+  .btn::after, .pass-top::after { display: none; }
+  .cards li { animation: none; }
+}
+@media print { .chip-mark, .rule { display: none; } .pass-top { background: #fff !important; color: #000 !important; } }
+
+/* ================= TICKET FIELDS: every input is a cell on a printed ticket ================= */
+/* Tabs: attached to the top of the ticket, like an airline search widget */
+.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; width: 100%; border: 1px solid var(--line-2); border-bottom: none; background: #f1ede3; margin: 0; }
+.segmented label { text-align: center; padding: 15px 10px; border-right: 1px solid var(--line-2); color: var(--muted); font-size: .7rem; letter-spacing: .16em; }
+.segmented label:last-of-type { border-right: none; }
+.segmented input:checked + label { background: var(--navy); color: var(--gold); position: relative; }
+.segmented input:checked + label::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--gold); }
+
+/* The grid of cells: 1px hairlines between cells, gold outer line */
+.grid-2, .grid-3 { gap: 1px !important; background: var(--line-2); border: 1px solid var(--line-2); margin-bottom: 0; }
+#lookupForm .grid-2 { border-top-color: var(--gold); }
+.grid-2 > .field, .grid-3 > .field { margin: 0; border: none; }
+
+.field:not(.check) { position: relative; background: #fff; padding: 13px 18px 12px; margin-bottom: 0; border: 1px solid var(--line-2); transition: background .2s; }
+.field:not(.check) > label { margin: 0 0 3px; font-size: .6rem; letter-spacing: .18em; color: var(--muted); font-weight: 600; transition: color .2s; }
+.field:not(.check) > input, .field:not(.check) > select {
+  width: 100%; border: none; border-radius: 0; background: transparent; box-shadow: none !important;
+  padding: 2px 0 3px; font-size: 1.2rem; font-weight: 600; color: var(--ink); letter-spacing: .02em; font-family: var(--serif);
+}
+.field:not(.check) > input::placeholder { color: #b9b2a2; font-weight: 400; font-style: italic; letter-spacing: 0; }
+.field:not(.check) > input[readonly] { color: var(--muted); background: transparent; }
+.field:not(.check) > select { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 28px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238c7237' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 2px center; }
+.field:not(.check):focus-within { background: #fcfaf4; box-shadow: inset 0 -2px 0 var(--gold) !important; }
+.field:not(.check):focus-within > label { color: var(--gold-dark); }
+.field:not(.check):has(input[aria-invalid="true"]) { background: var(--bad-bg); box-shadow: inset 0 -2px 0 var(--bad); }
+.field:not(.check) > input[aria-invalid="true"] { background: transparent; }
+.field:not(.check) .error { margin: 3px 0 0; font-size: .76rem; }
+.field:not(.check) .note { font-size: .72rem; margin: 3px 0 0; }
+
+/* Perforated tear line with notches before the action button */
+.tear { position: relative; height: 0; border-top: 1px dashed var(--gold); margin: 26px 0 22px; }
+.tear::before, .tear::after { content: ""; position: absolute; top: -4px; width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
+.tear::before { left: 0; } .tear::after { right: 0; }
+#lookupForm .form-error { margin-bottom: 0; }
+
+/* Passenger blocks read like ticket coupons */
+.paxcard { padding: 0; margin-top: 26px; border: 1px solid var(--gold); position: relative; min-width: 0; }
+.paxcard legend { padding: 0 12px; margin-left: 18px; text-transform: uppercase; letter-spacing: .2em; font-size: .68rem; font-family: system-ui, sans-serif; font-weight: 600 !important; color: var(--gold-dark); background: #fff; }
+.paxcard legend span { letter-spacing: .06em; text-transform: none; }
+.paxcard .grid-2, .paxcard .grid-3 { margin: 0; border: none; border-top: 1px solid var(--line-2); }
+.paxcard .grid-2:first-of-type, .paxcard .grid-3:first-of-type { border-top: none; }
+.paxcard > .field:last-child { border-bottom: none; }
+
+/* Lounge and services fieldsets: cells inside */
+fieldset.lounge .grid-2 { margin-bottom: 12px; }
+fieldset.lounge .field:not(.check) { background: #fff; }
+
+@media (max-width: 600px) {
+  .field:not(.check) > input, .field:not(.check) > select { font-size: 1.1rem; }
+  .segmented label { font-size: .6rem; letter-spacing: .1em; padding: 13px 4px; }
+}
+
+/* ================= THE TICKET: a real ticket shape with header, main, stub, perforation and cut-out notches ================= */
+.ticket { filter: drop-shadow(0 16px 24px rgba(12, 12, 13, .20)); margin-top: 8px; }
+.ticket-paper {
+  --stub: 270px; --r: 15px;
+  position: relative; overflow: hidden; border-radius: 14px;
+  background: linear-gradient(180deg, #fdfaf3 0%, #f5eedd 100%);
+  -webkit-mask:
+    radial-gradient(circle var(--r) at calc(100% - var(--stub)) 0, #0000 calc(var(--r) - 1px), #000 var(--r)),
+    radial-gradient(circle var(--r) at calc(100% - var(--stub)) 100%, #0000 calc(var(--r) - 1px), #000 var(--r)),
+    radial-gradient(circle var(--r) at 0 52px, #0000 calc(var(--r) - 1px), #000 var(--r)),
+    radial-gradient(circle var(--r) at 100% 52px, #0000 calc(var(--r) - 1px), #000 var(--r));
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle var(--r) at calc(100% - var(--stub)) 0, #0000 calc(var(--r) - 1px), #000 var(--r)),
+    radial-gradient(circle var(--r) at calc(100% - var(--stub)) 100%, #0000 calc(var(--r) - 1px), #000 var(--r)),
+    radial-gradient(circle var(--r) at 0 52px, #0000 calc(var(--r) - 1px), #000 var(--r)),
+    radial-gradient(circle var(--r) at 100% 52px, #0000 calc(var(--r) - 1px), #000 var(--r));
+  mask-composite: intersect;
+}
+/* Header band */
+.ticket-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 34px; height: 52px; color: var(--gold);
+  background: radial-gradient(ellipse at 20% 0%, #26262a, #0c0c0d 70%); border-bottom: 1px solid var(--gold); text-transform: uppercase; letter-spacing: .26em; font-size: .64rem; }
+.t-brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 1.15rem; letter-spacing: .3em; color: #fff; font-weight: 500; }
+.t-brand .ico { color: var(--gold); transform: rotate(45deg); }
+.t-kind { color: var(--gold); }
+.t-admit { border: 1px solid rgba(194, 165, 102, .6); padding: 5px 12px; }
+
+/* Body: main + stub */
+.ticket-body { display: grid; grid-template-columns: minmax(0, 1fr) var(--stub); }
+.ticket-main { padding: 22px 30px 20px 34px; }
+.ticket-stub { position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 12px; padding: 22px 24px; text-align: center; }
+.ticket-stub::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; border-left: 2px dashed var(--gold); }
+.stub-label { font-size: .62rem; text-transform: uppercase; letter-spacing: .3em; color: var(--gold-dark); font-weight: 600; }
+.stub-fine { font-size: .62rem; text-transform: uppercase; letter-spacing: .2em; color: var(--muted); }
+.barcode { display: block; height: 56px; opacity: .88;
+  background: repeating-linear-gradient(90deg, #0c0c0d 0 2px, transparent 2px 4px, #0c0c0d 4px 5px, transparent 5px 8px, #0c0c0d 8px 11px, transparent 11px 13px, #0c0c0d 13px 14px, transparent 14px 17px); }
+.ticket-stub .btn { padding: 15px 10px; }
+
+/* Tabs inside the ticket */
+.ticket .segmented { display: inline-grid; grid-template-columns: auto auto; width: auto; border: none; border-bottom: 1px solid rgba(194, 165, 102, .5); background: transparent; margin: 0 0 20px; }
+.ticket .segmented label { border-right: none; padding: 9px 16px 10px; background: transparent; color: var(--muted); position: relative; }
+.ticket .segmented input:checked + label { background: transparent; color: var(--ink); }
+.ticket .segmented input:checked + label::after { background: var(--gold-dark); height: 2px; }
+
+/* Printed lines instead of boxes */
+.tfields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
+.ticket .field:not(.check) { background: transparent; border: none; padding: 0; margin: 0 0 6px; box-shadow: none; }
+.ticket .field:not(.check) > label { font-size: .58rem; letter-spacing: .24em; color: var(--gold-dark); }
+.ticket .field:not(.check) > input { font-size: 1.7rem; padding: 4px 0 6px; border-bottom: 2px dotted rgba(140, 114, 55, .55); text-transform: none; }
+.ticket .field:not(.check) > input[name="pnr"] { text-transform: uppercase; letter-spacing: .14em; }
+.ticket .field:not(.check) > input::placeholder { font-size: 1.15rem; }
+.ticket .field:not(.check):focus-within { background: transparent; box-shadow: none !important; }
+.ticket .field:not(.check):focus-within > input { border-bottom-style: solid; border-bottom-color: var(--gold-dark); }
+.ticket .field:not(.check):has(input[aria-invalid="true"]) { background: transparent; box-shadow: none; }
+.ticket .field:not(.check) > input[aria-invalid="true"] { border-bottom-color: var(--bad); }
+.ticket .form-error { margin: 4px 0 0; background: transparent; padding: 0; }
+
+/* Phone: the stub drops below, perforation turns horizontal, notches move to the sides */
+@media (max-width: 720px) {
+  .ticket-paper {
+    --stubh: 190px;
+    -webkit-mask:
+      radial-gradient(circle var(--r) at 0 calc(100% - var(--stubh)), #0000 calc(var(--r) - 1px), #000 var(--r)),
+      radial-gradient(circle var(--r) at 100% calc(100% - var(--stubh)), #0000 calc(var(--r) - 1px), #000 var(--r)),
+      radial-gradient(circle var(--r) at 0 52px, #0000 calc(var(--r) - 1px), #000 var(--r)),
+      radial-gradient(circle var(--r) at 100% 52px, #0000 calc(var(--r) - 1px), #000 var(--r));
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle var(--r) at 0 calc(100% - var(--stubh)), #0000 calc(var(--r) - 1px), #000 var(--r)),
+      radial-gradient(circle var(--r) at 100% calc(100% - var(--stubh)), #0000 calc(var(--r) - 1px), #000 var(--r)),
+      radial-gradient(circle var(--r) at 0 52px, #0000 calc(var(--r) - 1px), #000 var(--r)),
+      radial-gradient(circle var(--r) at 100% 52px, #0000 calc(var(--r) - 1px), #000 var(--r));
+    mask-composite: intersect;
+  }
+  .ticket-head { padding: 0 22px; letter-spacing: .16em; }
+  .t-kind { display: none; }
+  .ticket-body { grid-template-columns: 1fr; }
+  .ticket-main { padding: 20px 22px 18px; }
+  .tfields { grid-template-columns: 1fr; }
+  .ticket-stub { min-height: var(--stubh); padding: 18px 22px 20px; }
+  .ticket-stub::before { left: 22px; right: 22px; top: 0; bottom: auto; border-left: none; border-top: 2px dashed var(--gold); }
+  .ticket .segmented label { padding: 9px 10px 10px; }
+}
+
+/* Passenger coupons: same paper, side notches */
+.paxcard { background: linear-gradient(180deg, #fdfaf3, #f5eedd); border-radius: 12px; border: 1px solid var(--gold); }
+.paxcard::before, .paxcard::after { content: ""; position: absolute; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: #fff; border: 1px solid var(--gold); z-index: 2; }
+.paxcard::before { left: -12px; clip-path: inset(0 0 0 50%); }
+.paxcard::after { right: -12px; clip-path: inset(0 50% 0 0); }
+.paxcard legend { background: #fff; }
+.paxcard .grid-2, .paxcard .grid-3 { background: rgba(194, 165, 102, .4); }
+.paxcard .field:not(.check) { background: transparent; border: none; }
+.paxcard .grid-2 > .field, .paxcard .grid-3 > .field { background: rgba(255, 255, 255, .45); }
+.t-admit, .t-brand { white-space: nowrap; }
+@media (max-width: 720px) { .t-admit { padding: 4px 8px; letter-spacing: .12em; font-size: .56rem; } .t-brand { letter-spacing: .2em; font-size: 1rem; } }
+
+</style>
+</head>
+<body id="top">
+
+  <!-- Icon set (outline icons, drawn once and reused with <use>) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+    <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/><path d="M8 18V6"/><path d="M16 18V6"/><path d="M10 6V4a2 2 0 0 1 2-2 2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  </svg>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="sky" aria-hidden="true">
+      <span class="glow g1"></span>
+      <span class="glow g2"></span>
+      <svg class="hero-plane"><use href="#i-plane"/></svg>
+    </div>
+
+    <nav class="nav container wide" aria-label="Main">
+      <a class="brand" href="#top"><span class="logo"><svg class="ico"><use href="#i-plane"/></svg></span> SkyCheck</a>
+      <div class="links">
+        <a href="#checkin">Check in</a>
+        <a href="#how">How it works</a>
+        <a href="#types">Check-in types</a>
+        <a href="#lounge">Lounge access</a>
+        <a href="#faq">Help</a>
+      </div>
+    </nav>
+
+    <div class="hero-inner container">
+      <p class="eyebrow">Private online check-in</p>
+      <h1>SkyCheck: Online Check-In</h1>
+      <p class="tagline">Skip the queue. Start your journey.</p>
+      <p class="sub">Unhurried, discreet and complete. Find your booking, choose your seats and your services, and receive your boarding pass in minutes.</p>
+      <span class="rule" aria-hidden="true"></span>
+      <a href="#checkin" class="btn gold">Begin check-in</a>
+      <ul class="stats">
+        <li><strong>48 h</strong><span>check-in opens before departure</span></li>
+        <li><strong>60 min</strong><span>closes before departure (domestic)</span></li>
+        <li><strong>Family</strong><span>check in a whole booking together</span></li>
+        <li><strong>0 queues</strong><span>no counter for cabin-bag trips</span></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <div class="container wide">
+      <div class="panel" id="checkin">
+
+        <ol class="stepper" id="stepper" aria-label="Check-in progress">
+          <li class="current" aria-current="step"><span class="dot">1</span><span class="label">Find</span></li>
+          <li><span class="dot">2</span><span class="label">Trip</span></li>
+          <li><span class="dot">3</span><span class="label">Details</span></li>
+          <li><span class="dot">4</span><span class="label">Seats</span></li>
+          <li><span class="dot">5</span><span class="label">Review</span></li>
+          <li><span class="dot">6</span><span class="label">Pass</span></li>
+        </ol>
+
+        <div class="layout" id="layout">
+          <div class="main-col">
+
+            <!-- STEP 1: Find booking -->
+            <section id="step1" class="step" aria-labelledby="h-step1">
+              <h2 id="h-step1">Find your booking</h2>
+              <p class="hint">Use your booking reference or your e-ticket number, together with the last name on the ticket.</p>
+
+              <form id="lookupForm" class="ticket" novalidate>
+                <div class="ticket-paper">
+                  <div class="ticket-head">
+                    <span class="t-brand"><svg class="ico"><use href="#i-plane"/></svg> SkyCheck</span>
+                    <span class="t-kind">Electronic ticket</span>
+                    <span class="t-admit">Admit one</span>
+                  </div>
+
+                  <div class="ticket-body">
+                    <div class="ticket-main">
+                      <fieldset class="segmented">
+                        <legend class="sr-only">Find booking by</legend>
+                        <input type="radio" name="mode" id="modePnr" value="pnr" checked>
+                        <label for="modePnr">Booking reference (PNR)</label>
+                        <input type="radio" name="mode" id="modeTicket" value="ticket">
+                        <label for="modeTicket">E-ticket number</label>
+                      </fieldset>
+
+                      <div class="tfields">
+                        <div class="field">
+                          <label for="pnr" id="idLabel">Booking reference (PNR)</label>
+                          <input id="pnr" name="pnr" type="text" autocomplete="off"
+                                 placeholder="e.g. ABC123" aria-describedby="pnrError" required>
+                          <p class="error" id="pnrError" role="alert"></p>
+                        </div>
+                        <div class="field">
+                          <label for="lastName">Last name</label>
+                          <input id="lastName" name="lastName" type="text" autocomplete="family-name"
+                                 placeholder="As on your ticket" aria-describedby="lastNameError" required>
+                          <p class="error" id="lastNameError" role="alert"></p>
+                        </div>
+                      </div>
+                      <p class="error form-error" id="lookupError" role="alert"></p>
+                    </div>
+
+                    <div class="ticket-stub">
+                      <span class="stub-label">Check-in</span>
+                      <span class="barcode" aria-hidden="true"></span>
+                      <button type="submit" class="btn primary wide">Retrieve booking</button>
+                      <span class="stub-fine">Keep this stub ready</span>
+                    </div>
+                  </div>
+                </div>
+              </form>
+
+              <details class="demo">
+                <summary>Demo bookings to try</summary>
+                <p class="hint">Sample data. Each booking shows a different situation that real airlines handle.</p>
+                <div class="table-wrap">
+                  <table id="demoTable">
+                    <thead><tr><th>PNR</th><th>E-ticket</th><th>Last name</th><th>What happens</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <button type="button" class="btn link" id="resetDemo">Reset demo check-ins</button>
+              </details>
+            </section>
+
+            <!-- STEP 2: Trip and passengers -->
+            <section id="step2" class="step" aria-labelledby="h-step2" hidden>
+              <h2 id="h-step2">Your trip</h2>
+              <p class="greet" id="greet"></p>
+              <div id="windowMsg" class="notice" role="status"></div>
+
+              <div class="flight-card">
+                <div class="route">
+                  <div class="city"><span class="code" id="fFrom"></span><span class="name" id="fFromCity"></span></div>
+                  <div class="plane" aria-hidden="true"><span class="line"></span><span class="icon"><svg class="ico"><use href="#i-plane"/></svg></span></div>
+                  <div class="city right"><span class="code" id="fTo"></span><span class="name" id="fToCity"></span></div>
+                </div>
+                <dl class="details">
+                  <div><dt>Flight</dt><dd id="fFlight"></dd></div>
+                  <div><dt>Date</dt><dd id="fDate"></dd></div>
+                  <div><dt>Departure</dt><dd id="fTime"></dd></div>
+                  <div><dt>Terminal</dt><dd id="fTerminal"></dd></div>
+                  <div><dt>PNR</dt><dd id="fPnr"></dd></div>
+                  <div><dt>Type</dt><dd id="fType"></dd></div>
+                </dl>
+              </div>
+
+              <h3 class="sub-h">Passengers</h3>
+              <p class="note" id="paxHint">Select the passengers you want to check in now.</p>
+              <ul class="paxlist" id="paxList"></ul>
+              <p class="error" id="paxError" role="alert"></p>
+
+              <div class="actions">
+                <button type="button" class="btn secondary" id="back2">Back</button>
+                <div class="actions-right">
+                  <button type="button" class="btn secondary" id="payBtn" hidden>Pay now (demo)</button>
+                  <button type="button" class="btn primary" id="continueBtn">Continue</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- STEP 3: Passenger details -->
+            <section id="step3" class="step" aria-labelledby="h-step3" hidden>
+              <h2 id="h-step3">Passenger details</h2>
+              <p class="hint">Confirm contact details and travel documents for each passenger.</p>
+
+              <form id="detailsForm" novalidate>
+                <h3 class="sub-h">Contact</h3>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="phone">Mobile number</label>
+                    <input id="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national"
+                           placeholder="10-digit number" aria-describedby="phoneError" required>
+                    <p class="error" id="phoneError" role="alert"></p>
+                  </div>
+                  <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" autocomplete="email"
+                           placeholder="name@example.com" aria-describedby="emailError" required>
+                    <p class="error" id="emailError" role="alert"></p>
+                  </div>
+                </div>
+
+                <div id="paxCards"></div>
+
+                <div class="actions">
+                  <button type="button" class="btn secondary" id="back3">Back</button>
+                  <button type="submit" class="btn primary">Continue to seats</button>
+                </div>
+              </form>
+            </section>
+
+            <!-- STEP 4: Seats and lounge -->
+            <section id="step4" class="step" aria-labelledby="h-step4" hidden>
+              <h2 id="h-step4">Seats and extras</h2>
+              <p class="hint">Choose a passenger, then tap a seat. If you skip this, seats are assigned for you.</p>
+
+              <div class="pills" id="seatPills" role="group" aria-label="Choose passenger to seat"></div>
+
+              <div class="seatmap-wrap">
+                <div class="nose" aria-hidden="true">Front of aircraft</div>
+                <div class="seatmap" id="seatMap" role="group" aria-label="Seat map"></div>
+              </div>
+              <div class="legend" aria-hidden="true">
+                <span><i class="lg free"></i>Available</span>
+                <span><i class="lg xl"></i>Extra legroom</span>
+                <span><i class="lg taken"></i>Taken</span>
+                <span><i class="lg sel"></i>Selected</span>
+              </div>
+              <p class="note center" id="seatNote" aria-live="polite"></p>
+              <p class="center"><button type="button" class="btn link" id="autoSeat">Assign seats automatically</button></p>
+
+              <fieldset class="lounge">
+                <legend><svg class="ico"><use href="#i-coffee"/></svg> Airport lounge access (optional)</legend>
+                <p class="note">Pick the debit card that may include lounge access. Demo cards only: real eligibility depends on your bank.</p>
+                <div class="grid-2">
+                  <div class="field" id="holderField" hidden>
+                    <label for="loungeHolder">Cardholder</label>
+                    <select id="loungeHolder"></select>
+                  </div>
+                  <div class="field">
+                    <label for="cardType">Debit card</label>
+                    <select id="cardType"></select>
+                  </div>
+                  <div class="field" id="cardField" hidden>
+                    <label for="cardLast4">Last 4 digits of the card</label>
+                    <input id="cardLast4" type="text" inputmode="numeric" maxlength="4" autocomplete="off"
+                           placeholder="e.g. 1234" aria-describedby="cardError">
+                    <p class="error" id="cardError" role="alert"></p>
+                    <p class="note">We never ask for the full card number, expiry or CVV.</p>
+                  </div>
+                </div>
+                <div id="loungeResult" class="notice" role="status" hidden></div>
+              </fieldset>
+
+              <fieldset class="lounge prive">
+                <legend><svg class="ico"><use href="#i-star"/></svg> Priority services (optional)</legend>
+                <p class="note">Demo services shown on your pass. A real airline offers these only to eligible tickets and members.</p>
+                <div class="field check"><input type="checkbox" id="svcBoard"><label for="svcBoard">Priority boarding <span class="note">Board in the first group</span></label></div>
+                <div class="field check"><input type="checkbox" id="svcFast"><label for="svcFast">Fast-track security <span class="note">Use the priority lane</span></label></div>
+                <div class="field check"><input type="checkbox" id="svcAssist"><label for="svcAssist">Bag and gate assistance <span class="note">Help from the counter to the gate</span></label></div>
+              </fieldset>
+
+              <div class="actions">
+                <button type="button" class="btn secondary" id="back4">Back</button>
+                <button type="button" class="btn primary" id="next4">Review check-in</button>
+              </div>
+            </section>
+
+            <!-- STEP 5: Review and declarations -->
+            <section id="step5" class="step" aria-labelledby="h-step5" hidden>
+              <h2 id="h-step5">Review and confirm</h2>
+              <p class="hint">Check everything once more. You can go back to change anything.</p>
+
+              <div id="reviewBody"></div>
+
+              <h3 class="sub-h">Declarations</h3>
+              <div class="acks">
+                <div class="field check">
+                  <input id="dgAck" type="checkbox">
+                  <label for="dgAck">I am not carrying dangerous goods in my cabin or checked baggage.</label>
+                </div>
+                <details class="dg">
+                  <summary>See what counts as dangerous goods</summary>
+                  <ul>
+                    <li>Explosives, fireworks, flares and ammunition</li>
+                    <li>Flammable liquids and gases, lighter fuel, paint and aerosols above the allowed limit</li>
+                    <li>Compressed gas cylinders, including camping gas and e-cigarette refills in bulk</li>
+                    <li>Corrosive, toxic or radioactive materials, including mercury and some chemicals</li>
+                    <li>Power banks and spare lithium batteries must travel in the cabin bag, never in checked baggage</li>
+                  </ul>
+                  <p class="note">Summary only. Always follow your airline's and the airport security authority's current rules.</p>
+                </details>
+                <div class="field check">
+                  <input id="termsAck" type="checkbox">
+                  <label for="termsAck">I accept the conditions of carriage and agree that my details may be used for this check-in.</label>
+                </div>
+                <div class="field check" id="visaField" hidden>
+                  <input id="visaAck" type="checkbox">
+                  <label for="visaAck">I hold a valid passport and any visa needed for my destination.</label>
+                </div>
+              </div>
+              <p class="error" id="ackError" role="alert"></p>
+
+              <div class="actions">
+                <button type="button" class="btn secondary" id="back5">Back</button>
+                <button type="button" class="btn primary" id="completeBtn">Complete check-in</button>
+              </div>
+            </section>
+
+            <!-- STEP 6: Boarding passes -->
+            <section id="step6" class="step" aria-labelledby="h-step6" hidden>
+              <div class="success">
+                <span class="tick" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span>
+                <div>
+                  <h2 id="h-step6">You are checked in</h2>
+                  <p class="hint" id="passHint">Show your boarding pass at security and at the gate.</p>
+                </div>
+              </div>
+
+              <div id="passList"></div>
+
+              <div class="pass-actions no-print">
+                <button type="button" class="btn secondary" id="printBtn"><svg class="ico"><use href="#i-print"/></svg> Print or save as PDF</button>
+                <button type="button" class="btn secondary" id="walletBtn"><svg class="ico"><use href="#i-wallet"/></svg> Add to wallet</button>
+                <button type="button" class="btn secondary" id="emailBtn"><svg class="ico"><use href="#i-mail"/></svg> Email pass</button>
+              </div>
+              <form id="emailForm" class="emailform no-print" hidden novalidate>
+                <label for="emailTo">Send to</label>
+                <div class="emailrow">
+                  <input id="emailTo" type="email" placeholder="name@example.com" aria-describedby="emailToError">
+                  <button type="submit" class="btn primary">Send</button>
+                </div>
+                <p class="error" id="emailToError" role="alert"></p>
+              </form>
+
+              <div class="actions no-print">
+                <button type="button" class="btn secondary" id="remainingBtn" hidden>Check in remaining passengers</button>
+                <button type="button" class="btn primary" id="anotherBtn">Check in another booking</button>
+              </div>
+            </section>
+
+          </div>
+
+          <!-- Trip summary (steps 2 to 5) -->
+          <aside class="summary" id="summary" aria-label="Trip summary" hidden>
+            <h3>Trip summary</h3>
+            <p class="s-route"><span id="sFrom"></span><svg class="ico" aria-hidden="true"><use href="#i-plane"/></svg><span id="sTo"></span></p>
+            <p class="s-line" id="sFlight"></p>
+            <p class="s-line" id="sWhen"></p>
+            <p class="s-count"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> Departs in <strong class="js-countdown"></strong></p>
+            <h4>Passengers</h4>
+            <ul class="s-pax" id="sPax"></ul>
+            <h4>Lounge</h4>
+            <p class="s-line" id="sLounge"></p>
+          </aside>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <section class="info" id="how" aria-labelledby="h-how">
+      <div class="container wide">
+        <h2 id="h-how">How it works</h2>
+        <p class="lead">Six short steps replace the queue at the airport counter.</p>
+        <ol class="cards six">
+          <li><span class="num">1</span><h3>Find your booking</h3><p>PNR or e-ticket number, plus last name.</p></li>
+          <li><span class="num">2</span><h3>Check your trip</h3><p>See your flight and pick who to check in.</p></li>
+          <li><span class="num">3</span><h3>Confirm details</h3><p>Contact, ID or passport, bags and meals.</p></li>
+          <li><span class="num">4</span><h3>Choose seats</h3><p>Tap seats on the map, add lounge access.</p></li>
+          <li><span class="num">5</span><h3>Review</h3><p>Check everything and accept the declarations.</p></li>
+          <li><span class="num">6</span><h3>Get your pass</h3><p>Print it, add it to your wallet or email it.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- CHECK-IN TYPES -->
+    <section class="info alt" id="types" aria-labelledby="h-types">
+      <div class="container wide">
+        <h2 id="h-types">Types of check-in</h2>
+        <p class="lead">Airlines offer six ways to check in. SkyCheck covers the first two today.</p>
+        <ul class="cards three">
+          <li><span class="chip ok">Available</span><h3>Web check-in</h3><p>Check in from the airline website with your PNR and last name.</p></li>
+          <li><span class="chip ok">Available</span><h3>Mobile check-in</h3><p>The same flow on your phone, with a pass you can show on screen.</p></li>
+          <li><span class="chip soon">Coming next</span><h3>Kiosk check-in</h3><p>Self-service machines at the airport print your pass and bag tag.</p></li>
+          <li><span class="chip soon">Coming next</span><h3>Counter check-in</h3><p>Airline staff verify your ID, weigh your bags and issue the pass.</p></li>
+          <li><span class="chip later">Future scope</span><h3>Curbside check-in</h3><p>Staff check you in outside the terminal, before you enter.</p></li>
+          <li><span class="chip later">Future scope</span><h3>Biometric check-in</h3><p>Your face replaces paper documents at automated gates.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- LOUNGE EXPLAINED -->
+    <section class="info" id="lounge" aria-labelledby="h-lounge">
+      <div class="container wide">
+        <h2 id="h-lounge">Lounge access with a debit card</h2>
+        <p class="lead">Some banks include airport lounge visits with certain debit cards. Here is how the programmes typically work.</p>
+        <ul class="cards four">
+          <li><span class="ico-wrap"><svg class="ico"><use href="#i-wallet"/></svg></span><h3>Spend to qualify</h3><p>Banks often ask for a minimum card spend in a quarter. ATM, UPI and wallet spends usually do not count.</p></li>
+          <li><span class="ico-wrap"><svg class="ico"><use href="#i-mail"/></svg></span><h3>Claim a voucher</h3><p>Some banks send a claim link after a qualifying quarter. You get a voucher code or QR to show at the lounge.</p></li>
+          <li><span class="ico-wrap"><svg class="ico"><use href="#i-shield"/></svg></span><h3>Entry is checked</h3><p>Lounges verify with a voucher, or a small card authorisation, and often a same-day boarding pass.</p></li>
+          <li><span class="ico-wrap"><svg class="ico"><use href="#i-clock"/></svg></span><h3>Limits apply</h3><p>Departure terminal only, first come first served, and stays are usually limited to two or three hours.</p></li>
+        </ul>
+        <p class="fine">SkyCheck uses made-up cards and lounges to show the idea. Rules differ by bank and change often, so always check your bank's current terms.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="info alt" id="faq" aria-labelledby="h-faq">
+      <div class="container">
+        <h2 id="h-faq">Help and common questions</h2>
+        <div class="faq">
+          <details><summary>When does online check-in open and close?</summary>
+            <p>In SkyCheck it opens 48 hours before departure. It closes 60 minutes before domestic flights and 2 hours before international flights. Real airlines publish their own times, so always check yours.</p></details>
+          <details><summary>Why can't I check in online?</summary>
+            <p>Common reasons: check-in is not open yet or already closed, the booking has a special assistance request, a payment is still pending, or the airline needs documents checked at the counter (often for international flights).</p></details>
+          <details><summary>Can I check in my family together?</summary>
+            <p>Yes. Choose the passengers on the trip screen. Infants travelling with an adult are checked in automatically with that adult.</p></details>
+          <details><summary>What if I do not choose seats?</summary>
+            <p>Seats are assigned automatically when you continue, and you can still see them on your boarding pass.</p></details>
+          <details><summary>Do I need to go to the airport counter?</summary>
+            <p>Only if you have checked baggage to drop, an international flight that needs document verification, or a special assistance request.</p></details>
+          <details><summary>Is my card information safe here?</summary>
+            <p>SkyCheck only asks for the last 4 digits of a card and never the full number, expiry or CVV. Only the last digits of ID documents are stored.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="takeoff" id="takeoff" aria-hidden="true"><svg class="ico"><use href="#i-plane"/></svg></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="site-footer">
+    <div class="container">SkyCheck is a student prototype. All bookings, cards and lounges are sample data.</div>
+  </footer>
+
+  <script>
+/*
+  Mock data (sample data, not a real airline database).
+
+  A real airline keeps bookings in a database on a server. Here they sit in this
+  file so the project runs by double-clicking index.html.
+
+  departureInHours = how many hours from "now" the flight leaves. A relative time
+  means the check-in window rule can always be demonstrated.
+*/
+
+const HOUR = 60 * 60 * 1000;
+
+const BOOKINGS = [
+  {
+    pnr: "ABC123", ticket: "098-2145678901", lastName: "David",
+    flight: "SK 204", fromCode: "HYD", fromCity: "Hyderabad", toCode: "DEL", toCity: "Delhi",
+    terminal: "T1", international: false, departureInHours: 24,
+    contact: { phone: "9876543210", email: "maneesh@example.com" },
+    passengers: [
+      { name: "Maneesh David", type: "Adult", seat: "14A" },
+      { name: "Sneha David",   type: "Adult", seat: "14B" },
+      { name: "Aarav David",   type: "Infant", infantOf: 0 }
+    ],
+    demo: "Family: 2 adults and 1 infant. Full flow, seats, lounge"
+  },
+  {
+    pnr: "DEF321", ticket: "098-2145678902", lastName: "Samuel",
+    flight: "SK 330", fromCode: "BLR", fromCity: "Bengaluru", toCode: "CCU", toCity: "Kolkata",
+    terminal: "T1", international: false, departureInHours: 6,
+    contact: { phone: "9123456780", email: "lakshmi@example.com" },
+    passengers: [{ name: "Lakshmi Samuel", type: "Adult", seat: "12C" }],
+    demo: "One passenger. Lounge is in another terminal"
+  },
+  {
+    pnr: "DXB202", ticket: "098-2145678903", lastName: "Joseph",
+    flight: "SK 971", fromCode: "HYD", fromCity: "Hyderabad", toCode: "DXB", toCity: "Dubai",
+    terminal: "T1", international: true, departureInHours: 20,
+    contact: { phone: "9000011111", email: "rahul@example.com" },
+    passengers: [{ name: "Rahul Joseph", type: "Adult", seat: "13A" }],
+    demo: "International: passport details, closes 2 hours before"
+  },
+  {
+    pnr: "XYZ789", ticket: "098-2145678904", lastName: "Isaac",
+    flight: "SK 507", fromCode: "BOM", fromCity: "Mumbai", toCode: "MAA", toCity: "Chennai",
+    terminal: "T2", international: false, departureInHours: 72,
+    contact: { phone: "9988776655", email: "anita@example.com" },
+    passengers: [{ name: "Anita Isaac", type: "Adult", seat: "16D" }],
+    demo: "Too early: check-in not open yet"
+  },
+  {
+    pnr: "LMN456", ticket: "098-2145678905", lastName: "Daniel",
+    flight: "SK 811", fromCode: "DEL", fromCity: "Delhi", toCode: "GOI", toCity: "Goa",
+    terminal: "T3", international: false, departureInHours: 0.5,
+    contact: { phone: "9012345678", email: "imran@example.com" },
+    passengers: [{ name: "Imran Daniel", type: "Adult", seat: "11B" }],
+    demo: "Too late: check-in is closed"
+  },
+  {
+    pnr: "SPL900", ticket: "098-2145678906", lastName: "Abraham",
+    flight: "SK 150", fromCode: "CCU", fromCity: "Kolkata", toCode: "HYD", toCity: "Hyderabad",
+    terminal: "T2", international: false, departureInHours: 10, specialAssistance: true,
+    contact: { phone: "9811122233", email: "abraham@example.com" },
+    passengers: [{ name: "Gopal Abraham", type: "Adult", seat: "10C" }],
+    demo: "Special assistance requested: counter check-in only"
+  },
+  {
+    pnr: "PAY404", ticket: "098-2145678907", lastName: "Thomas",
+    flight: "SK 620", fromCode: "MAA", fromCity: "Chennai", toCode: "BOM", toCity: "Mumbai",
+    terminal: "T1", international: false, departureInHours: 10, paymentPending: true,
+    contact: { phone: "9822233344", email: "thomas@example.com" },
+    passengers: [{ name: "Divya Thomas", type: "Adult", seat: "18F" }],
+    demo: "Pending payment: pay first, then check in"
+  }
+];
+
+/* Seats already taken on every sample flight. */
+const TAKEN_SEATS = ["10A", "10B", "11C", "12D", "13E", "15F", "16A", "17B"];
+
+/* Rows 10 and 11 are shown as extra-legroom rows (free in this demo). */
+const EXTRA_LEGROOM_ROWS = [10, 11];
+
+/* Turn "hours from now" into a real Date (rounded to 5 minutes). */
+BOOKINGS.forEach(function (b) {
+  const t = Date.now() + b.departureInHours * HOUR;
+  b.departure = new Date(Math.round(t / 300000) * 300000);
+});
+
+/*
+  Demo debit cards and lounges (made-up names, not real bank offers).
+  Real programmes differ by bank: many ask for a minimum spend in a quarter,
+  give a limited number of visits, and verify entry with a voucher or a card check.
+  spend = what the cardholder spent this quarter (in rupees), minSpend = what the card needs.
+*/
+const CARDS = [
+  { id: "none",     name: "No card / not using a card",          benefit: false },
+  { id: "classic",  name: "SkyBank Classic Debit",               benefit: false },
+  { id: "gold",     name: "SkyBank Gold Debit",                  benefit: true, perQuarter: 2, left: 2, minSpend: 5000,  spend: 7200 },
+  { id: "platinum", name: "SkyBank Platinum Debit",              benefit: true, perQuarter: 4, left: 3, minSpend: 10000, spend: 12500 },
+  { id: "lowspend", name: "SkyBank Platinum Debit (low spend)",  benefit: true, perQuarter: 4, left: 4, minSpend: 10000, spend: 3200 },
+  { id: "titanium", name: "SkyBank Titanium Debit (visits used)", benefit: true, perQuarter: 2, left: 0, minSpend: 5000,  spend: 9000 }
+];
+
+/* Partner lounges by departure airport. Airports not listed have none. */
+const LOUNGES = {
+  HYD: { name: "SkyLounge Hyderabad", terminal: "T1", where: "Terminal 1, near Gate 5" },
+  DEL: { name: "SkyLounge Delhi",     terminal: "T3", where: "Terminal 3, level 2" },
+  BLR: { name: "SkyLounge Bengaluru", terminal: "T2", where: "Terminal 2, near Gate 12" },
+  BOM: { name: "SkyLounge Mumbai",    terminal: "T2", where: "Terminal 2, level 1" }
+};
+
+const LOUNGE_HOURS_BEFORE = 3; // lounge entry opens 3 hours before departure
+const LOUNGE_STAY_HOURS = 2;   // typical maximum stay
+
+</script>
+  <script>
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+  <script>
+/*
+  SkyCheck: main script.
+
+  Flow: 1 Find booking -> 2 Trip and passengers -> 3 Details -> 4 Seats and lounge
+        -> 5 Review -> 6 Boarding passes
+
+  Data comes from BOOKINGS, CARDS and LOUNGES in bookings.js.
+  QR codes come from qrcode.js.
+*/
+(function () {
+  "use strict";
+
+  // ---------- Settings ----------
+  const OPEN_HOURS = 48;                                   // check-in opens 48 hours before departure
+  const CLOSE_MINUTES = { domestic: 60, international: 120 }; // and closes this many minutes before
+  const BOARDING_BEFORE = 45;                              // boarding starts 45 minutes before departure
+  const STORE_KEY = "skycheck_v2";
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  // ---------- Small helpers ----------
+  const $ = function (id) { return document.getElementById(id); };
+
+  // Build elements with textContent so passenger text can never inject HTML.
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) { node.className = cls; }
+    if (text !== undefined && text !== null) { node.textContent = text; }
+    return node;
+  }
+
+  function icon(name) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", "ico");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS(SVG_NS, "use");
+    use.setAttribute("href", "#i-" + name);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function fmtDate(d) {
+    return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  }
+  function fmtTime(d) {
+    return d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+  }
+  function rupees(n) { return "₹" + n.toLocaleString("en-IN"); }
+  function terminalName(t) { return t.replace("T", "Terminal "); }
+
+  function initials(name) {
+    const parts = name.trim().split(/\s+/);
+    return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+  }
+
+  let toastTimer = null;
+  function toast(message) {
+    const t = $("toast");
+    t.textContent = message;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 4500);
+  }
+
+  // ---------- Saved check-ins ----------
+  // Kept in memory and in localStorage so a page refresh does not undo a check-in.
+  // Only the LAST 4 characters of IDs and cards are ever stored.
+  let store = loadStore();
+
+  function loadStore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (saved && saved.checkins) { return saved; }
+    } catch (e) { /* ignore */ }
+    return { checkins: {}, paid: {} };
+  }
+  function saveStore() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); }
+    catch (e) { /* storage blocked: keep working from memory */ }
+  }
+
+  // ---------- State ----------
+  let booking = null;     // the booking found in step 1
+  let draft = null;       // what the passenger has chosen so far
+  let activePax = null;   // passenger currently being seated
+  let countdownTimer = null;
+
+  function newDraft(b) {
+    const rec = store.checkins[b.pnr];
+    const contact = rec && rec.contact ? rec.contact : b.contact;
+    return {
+      selected: [],
+      contact: { phone: contact.phone, email: contact.email },
+      pax: {},
+      seatsReady: false,
+      lounge: { holder: null, cardId: "none", last4: "" },
+      services: { board: false, fast: false, assist: false }
+    };
+  }
+
+  function adults(b) {
+    const list = [];
+    b.passengers.forEach(function (p, i) { if (p.type !== "Infant") { list.push(i); } });
+    return list;
+  }
+  function record(b) { return store.checkins[b.pnr] || null; }
+  function isChecked(b, i) {
+    const rec = record(b);
+    return !!(rec && rec.passengers && rec.passengers[i]);
+  }
+  function allChecked(b) { return adults(b).every(function (i) { return isChecked(b, i); }); }
+
+  // ---------- Live countdown ----------
+  function tick() {
+    if (!booking) { return; }
+    const total = Math.floor((booking.departure - Date.now()) / 1000);
+    let text = "Departed";
+    if (total > 0) {
+      const d = Math.floor(total / 86400);
+      const h = Math.floor((total % 86400) / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      text = (d > 0 ? d + "d " : "") + h + "h " + m + "m " + s + "s";
+    }
+    document.querySelectorAll(".js-countdown").forEach(function (node) { node.textContent = text; });
+  }
+  function startCountdown() {
+    stopCountdown();
+    tick();
+    countdownTimer = setInterval(tick, 1000);
+  }
+  function stopCountdown() {
+    if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+  }
+
+  // ---------- Takeoff animation ----------
+  function playTakeoff() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+    const plane = $("takeoff");
+    plane.classList.remove("go");
+    void plane.offsetWidth; // restart the animation
+    plane.classList.add("go");
+  }
+  $("takeoff").addEventListener("animationend", function () { this.classList.remove("go"); });
+
+  // ---------- Showing one step at a time ----------
+  function goTo(n) {
+    for (let i = 1; i <= 6; i++) { $("step" + i).hidden = (i !== n); }
+
+    document.querySelectorAll("#stepper li").forEach(function (li, index) {
+      const step = index + 1;
+      li.classList.toggle("current", step === n);
+      li.classList.toggle("done", step < n);
+      if (step === n) { li.setAttribute("aria-current", "step"); }
+      else { li.removeAttribute("aria-current"); }
+    });
+
+    const showSummary = !!booking && n >= 2 && n <= 5;
+    $("summary").hidden = !showSummary;
+    $("layout").classList.toggle("has-summary", showSummary);
+    if (showSummary) { renderSummary(); }
+    if (n === 1) { stopCountdown(); }
+
+    const heading = $("step" + n).querySelector("h2");
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+    $("checkin").scrollIntoView({ block: "start" });
+  }
+
+  // ---------- Validation helpers ----------
+  function setError(inputId, errorId, message) {
+    const input = $(inputId);
+    $(errorId).textContent = message;
+    if (message) { input.setAttribute("aria-invalid", "true"); }
+    else { input.removeAttribute("aria-invalid"); }
+    return !message; // true when the field is valid
+  }
+  function clearErrors(root) {
+    root.querySelectorAll(".error").forEach(function (p) { p.textContent = ""; });
+    root.querySelectorAll("[aria-invalid]").forEach(function (i) { i.removeAttribute("aria-invalid"); });
+  }
+
+  // ---------- Check-in window rules ----------
+  // Returns "assist", "payment", "done", "notopen", "closed" or "open"
+  function windowStatus(b) {
+    if (b.specialAssistance) { return "assist"; }
+    if (b.paymentPending && !store.paid[b.pnr]) { return "payment"; }
+    if (allChecked(b)) { return "done"; }
+    const minutesLeft = (b.departure - Date.now()) / 60000;
+    if (minutesLeft > OPEN_HOURS * 60) { return "notopen"; }
+    if (minutesLeft < closeMinutes(b)) { return "closed"; }
+    return "open";
+  }
+  function closeMinutes(b) { return b.international ? CLOSE_MINUTES.international : CLOSE_MINUTES.domestic; }
+
+  // =====================================================
+  // STEP 1: Find the booking
+  // =====================================================
+  function mode() { return $("modeTicket").checked ? "ticket" : "pnr"; }
+
+  document.querySelectorAll('input[name="mode"]').forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      const ticket = mode() === "ticket";
+      $("idLabel").textContent = ticket ? "E-ticket number" : "Booking reference (PNR)";
+      $("pnr").placeholder = ticket ? "13 digits, e.g. 098-2145678901" : "e.g. ABC123";
+      $("pnr").value = "";
+      clearErrors($("lookupForm"));
+      $("lookupError").textContent = "";
+    });
+  });
+
+  $("pnr").addEventListener("input", function () {
+    if (mode() === "pnr") {
+      // Capital letters and numbers only, at most 6 characters (also fixes pasted text)
+      this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+    } else {
+      this.value = this.value.replace(/[^0-9-]/g, "").slice(0, 14);
+    }
+  });
+
+  $("lookupForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    $("lookupError").textContent = "";
+
+    const byTicket = mode() === "ticket";
+    const raw = $("pnr").value.trim();
+    const key = byTicket ? raw.replace(/\D/g, "") : raw.toUpperCase();
+    const lastName = $("lastName").value.trim();
+
+    // 1. Validate the format
+    let idMessage = "";
+    if (byTicket) {
+      idMessage = raw === "" ? "Enter your e-ticket number."
+        : key.length !== 13 ? "An e-ticket number has 13 digits." : "";
+    } else {
+      idMessage = key === "" ? "Enter your PNR."
+        : !/^[A-Z0-9]{6}$/.test(key) ? "A PNR has exactly 6 letters or numbers." : "";
+    }
+    let ok = setError("pnr", "pnrError", idMessage);
+    ok = setError("lastName", "lastNameError",
+      lastName === "" ? "Enter your last name."
+      : !/^[A-Za-z][A-Za-z' -]{1,}$/.test(lastName) ? "Use letters only (at least 2)." : "") && ok;
+    if (!ok) { return; }
+
+    // 2. Search the booking data (last name is not case-sensitive)
+    const found = BOOKINGS.find(function (b) {
+      const idMatch = byTicket ? b.ticket.replace(/\D/g, "") === key : b.pnr === key;
+      return idMatch && b.lastName.toLowerCase() === lastName.toLowerCase();
+    });
+
+    if (!found) {
+      $("lookupError").textContent = "No booking found for these details. Check your " +
+        (byTicket ? "e-ticket number" : "PNR") + " and last name.";
+      return;
+    }
+    showTrip(found);
+  });
+
+  // Demo table (built from BOOKINGS so it always matches the data)
+  (function buildDemoTable() {
+    const tbody = $("demoTable").querySelector("tbody");
+    BOOKINGS.forEach(function (b) {
+      const row = el("tr");
+      [b.pnr, b.ticket, b.lastName, b.demo].forEach(function (text) { row.appendChild(el("td", null, text)); });
+      tbody.appendChild(row);
+    });
+  })();
+
+  $("resetDemo").addEventListener("click", function () {
+    store = { checkins: {}, paid: {} };
+    saveStore();
+    toast("Demo check-ins cleared.");
+  });
+
+  // =====================================================
+  // STEP 2: Trip and passengers
+  // =====================================================
+  function showTrip(b) {
+    booking = b;
+    draft = newDraft(b);
+    activePax = null;
+
+    (function () {
+      const hr = new Date().getHours();
+      const part = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+      $("greet").textContent = part + ", " + b.passengers[0].name + ". Your journey to " + b.toCity + " awaits.";
+    })();
+    $("fFrom").textContent = b.fromCode;
+    $("fFromCity").textContent = b.fromCity;
+    $("fTo").textContent = b.toCode;
+    $("fToCity").textContent = b.toCity;
+    $("fFlight").textContent = b.flight;
+    $("fDate").textContent = fmtDate(b.departure);
+    $("fTime").textContent = fmtTime(b.departure);
+    $("fTerminal").textContent = b.terminal;
+    $("fPnr").textContent = b.pnr;
+    $("fType").textContent = b.international ? "International" : "Domestic";
+    $("paxError").textContent = "";
+
+    const status = windowStatus(b);
+    const notice = $("windowMsg");
+    const cont = $("continueBtn");
+    cont.hidden = false;
+    cont.textContent = "Continue";
+    $("payBtn").hidden = true;
+
+    if (status === "open") {
+      const some = adults(b).some(function (i) { return isChecked(b, i); });
+      notice.className = "notice open";
+      notice.textContent = "Check-in is open. It closes " + closeMinutes(b) + " minutes before departure (" +
+        (b.international ? "international" : "domestic") + " flight)." +
+        (some ? " Some passengers are already checked in." : "");
+    } else if (status === "notopen") {
+      const opens = new Date(b.departure.getTime() - OPEN_HOURS * 3600000);
+      notice.className = "notice warn";
+      notice.textContent = "Check-in is not open yet. It opens " + OPEN_HOURS + " hours before departure, on " +
+        fmtDate(opens) + " at " + fmtTime(opens) + ".";
+      cont.hidden = true;
+    } else if (status === "closed") {
+      notice.className = "notice closed";
+      notice.textContent = "Online check-in is closed for this flight. Please go to the airport check-in counter.";
+      cont.hidden = true;
+    } else if (status === "assist") {
+      notice.className = "notice info";
+      notice.textContent = "This booking has a special assistance request. These passengers must check in at the airline counter at the airport.";
+      cont.hidden = true;
+    } else if (status === "payment") {
+      notice.className = "notice warn";
+      notice.textContent = "There is a pending payment on this booking. Please clear it before you check in.";
+      cont.hidden = true;
+      $("payBtn").hidden = false;
+    } else { // done
+      notice.className = "notice open";
+      notice.textContent = "All passengers on this booking are checked in.";
+      cont.textContent = "View boarding passes";
+    }
+
+    renderPaxList(b, status);
+    goTo(2);
+    startCountdown();
+  }
+
+  function renderPaxList(b, status) {
+    const list = $("paxList");
+    list.innerHTML = "";
+    $("paxHint").textContent = status === "open" ? "Select the passengers you want to check in now." : "Passengers on this booking.";
+
+    b.passengers.forEach(function (p, i) {
+      const li = el("li");
+
+      if (p.type === "Infant") {
+        li.className = "off";
+        const left = el("div");
+        left.appendChild(el("strong", null, p.name));
+        left.appendChild(el("span", "meta", "  Infant, travels with " + b.passengers[p.infantOf].name));
+        li.appendChild(left);
+        li.appendChild(isChecked(b, p.infantOf) ? el("span", "chip ok", "Checked in") : el("span", "chip gold", "Checked in with adult"));
+        list.appendChild(li);
+        return;
+      }
+
+      if (isChecked(b, i)) {
+        li.className = "off";
+        const left = el("div");
+        left.appendChild(el("strong", null, p.name));
+        left.appendChild(el("span", "meta", "  " + p.type));
+        li.appendChild(left);
+        li.appendChild(el("span", "chip ok", "Checked in"));
+      } else {
+        const label = el("label");
+        label.htmlFor = "pax-" + i;
+        const box = el("input");
+        box.type = "checkbox";
+        box.id = "pax-" + i;
+        box.value = String(i);
+        box.checked = (status === "open");
+        box.disabled = (status !== "open");
+        label.appendChild(box);
+        const text = el("span");
+        text.appendChild(el("span", null, p.name));
+        text.appendChild(el("span", "meta", "  " + p.type));
+        label.appendChild(text);
+        li.appendChild(label);
+        li.appendChild(el("span", "chip later", "Not checked in"));
+      }
+      list.appendChild(li);
+    });
+  }
+
+  $("back2").addEventListener("click", function () { goTo(1); });
+
+  $("payBtn").addEventListener("click", function () {
+    store.paid[booking.pnr] = true;
+    saveStore();
+    toast("Payment received (demo). You can check in now.");
+    showTrip(booking);
+  });
+
+  $("continueBtn").addEventListener("click", function () {
+    if (windowStatus(booking) === "done") { showPasses(false); return; }
+
+    const chosen = [];
+    document.querySelectorAll('#paxList input[type="checkbox"]').forEach(function (box) {
+      if (box.checked) { chosen.push(Number(box.value)); }
+    });
+    if (chosen.length === 0) {
+      $("paxError").textContent = "Select at least one passenger.";
+      return;
+    }
+    $("paxError").textContent = "";
+    draft.selected = chosen;
+    chosen.forEach(function (i) {
+      if (!draft.pax[i]) {
+        draft.pax[i] = {
+          idType: "Aadhaar", idNumber: "", passport: "", nation: "India", expiry: "",
+          bags: "0", meal: "No preference", seat: booking.passengers[i].seat || ""
+        };
+      }
+    });
+    draft.seatsReady = false;
+    showDetails();
+  });
+
+  // =====================================================
+  // STEP 3: Passenger details
+  // =====================================================
+  function mkSelect(id, options, value) {
+    const select = el("select");
+    select.id = id;
+    options.forEach(function (o) {
+      const option = el("option", null, o.label || o);
+      option.value = o.value !== undefined ? o.value : (o.label || o);
+      select.appendChild(option);
+    });
+    select.value = value;
+    return select;
+  }
+  function mkField(labelText, control, errorId) {
+    const wrap = el("div", "field");
+    const label = el("label", null, labelText);
+    label.htmlFor = control.id;
+    wrap.appendChild(label);
+    wrap.appendChild(control);
+    if (errorId) {
+      const err = el("p", "error");
+      err.id = errorId;
+      err.setAttribute("role", "alert");
+      control.setAttribute("aria-describedby", errorId);
+      wrap.appendChild(err);
+    }
+    return wrap;
+  }
+  function mkInput(id, type, placeholder, value, maxlength) {
+    const input = el("input");
+    input.id = id;
+    input.type = type;
+    input.autocomplete = "off";
+    if (placeholder) { input.placeholder = placeholder; }
+    if (maxlength) { input.maxLength = maxlength; }
+    input.value = value || "";
+    return input;
+  }
+
+  function buildPaxCard(i) {
+    const p = booking.passengers[i];
+    const d = draft.pax[i];
+    const card = el("fieldset", "paxcard");
+    const legend = el("legend", null, p.name);
+    legend.appendChild(el("span", null, p.type));
+    card.appendChild(legend);
+
+    if (booking.international) {
+      const row = el("div", "grid-3");
+      row.appendChild(mkField("Passport number", mkInput("passport-" + i, "text", "e.g. N1234567", d.passport, 9), "passportError-" + i));
+      row.appendChild(mkField("Nationality", mkSelect("nation-" + i, ["India", "United Arab Emirates", "United States", "United Kingdom", "Other"], d.nation)));
+      row.appendChild(mkField("Passport expiry", mkInput("expiry-" + i, "date", "", d.expiry), "expiryError-" + i));
+      card.appendChild(row);
+    } else {
+      const row = el("div", "grid-2");
+      row.appendChild(mkField("ID document", mkSelect("idType-" + i, ["Aadhaar", "Passport", "Driving licence", "Voter ID"], d.idType)));
+      row.appendChild(mkField("ID number", mkInput("idNumber-" + i, "text", "", d.idNumber, 20), "idError-" + i));
+      card.appendChild(row);
+    }
+
+    const extras = el("div", "grid-2");
+    extras.appendChild(mkField("Checked bags", mkSelect("bags-" + i, [
+      { value: "0", label: "No checked bag" }, { value: "1", label: "1 bag" }, { value: "2", label: "2 bags" }
+    ], d.bags)));
+    extras.appendChild(mkField("Meal preference", mkSelect("meal-" + i, ["No preference", "Vegetarian", "Non-vegetarian", "Jain"], d.meal)));
+    card.appendChild(extras);
+    return card;
+  }
+
+  function showDetails() {
+    clearErrors($("detailsForm"));
+    $("phone").value = draft.contact.phone;
+    $("email").value = draft.contact.email;
+    const box = $("paxCards");
+    box.innerHTML = "";
+    draft.selected.forEach(function (i) { box.appendChild(buildPaxCard(i)); });
+    goTo(3);
+  }
+
+  $("phone").addEventListener("input", function () { this.value = this.value.replace(/\D/g, ""); });
+  $("back3").addEventListener("click", function () { goTo(2); });
+
+  function addMonths(date, months) {
+    const d = new Date(date.getTime());
+    d.setMonth(d.getMonth() + months);
+    return d;
+  }
+
+  $("detailsForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const phone = $("phone").value.trim();
+    const email = $("email").value.trim();
+
+    let ok = setError("phone", "phoneError",
+      phone === "" ? "Enter your mobile number."
+      : !/^[6-9]\d{9}$/.test(phone) ? "Enter a valid 10-digit mobile number." : "");
+    ok = setError("email", "emailError",
+      email === "" ? "Enter your email."
+      : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? "Enter a valid email address." : "") && ok;
+
+    draft.selected.forEach(function (i) {
+      const d = draft.pax[i];
+      d.bags = $("bags-" + i).value;
+      d.meal = $("meal-" + i).value;
+
+      if (booking.international) {
+        const number = $("passport-" + i).value.trim();
+        const expiry = $("expiry-" + i).value;
+        d.passport = number;
+        d.nation = $("nation-" + i).value;
+        d.expiry = expiry;
+        ok = setError("passport-" + i, "passportError-" + i,
+          number === "" ? "Enter the passport number."
+          : !/^[A-Za-z0-9]{6,9}$/.test(number) ? "Passport number has 6 to 9 letters or numbers." : "") && ok;
+
+        let expiryMessage = "";
+        if (expiry === "") { expiryMessage = "Enter the passport expiry date."; }
+        else if (new Date(expiry + "T00:00:00") < addMonths(booking.departure, 6)) {
+          expiryMessage = "The passport must be valid for at least 6 months after your travel date.";
+        }
+        ok = setError("expiry-" + i, "expiryError-" + i, expiryMessage) && ok;
+      } else {
+        const number = $("idNumber-" + i).value.trim();
+        d.idType = $("idType-" + i).value;
+        d.idNumber = number;
+        ok = setError("idNumber-" + i, "idError-" + i,
+          number === "" ? "Enter the ID number."
+          : !/^[A-Za-z0-9]{6,20}$/.test(number) ? "ID number must be 6 to 20 letters or numbers." : "") && ok;
+      }
+    });
+
+    if (!ok) { return; }
+    draft.contact = { phone: phone, email: email };
+    showSeats();
+  });
+
+  // =====================================================
+  // STEP 4: Seats and lounge
+  // =====================================================
+  function unavailableSeats() {
+    const set = new Set(TAKEN_SEATS);
+    const rec = record(booking);
+    if (rec) { Object.keys(rec.passengers).forEach(function (k) { set.add(rec.passengers[k].seat); }); }
+    return set;
+  }
+
+  function ownerOf(seat) {
+    for (let k = 0; k < draft.selected.length; k++) {
+      if (draft.pax[draft.selected[k]].seat === seat) { return draft.selected[k]; }
+    }
+    return undefined;
+  }
+
+  function showSeats() {
+    if (!draft.seatsReady) {
+      const bad = unavailableSeats();
+      const used = new Set();
+      draft.selected.forEach(function (i) {
+        const d = draft.pax[i];
+        if (bad.has(d.seat) || used.has(d.seat)) { d.seat = ""; }
+        if (d.seat) { used.add(d.seat); }
+      });
+      const unseated = draft.selected.filter(function (i) { return !draft.pax[i].seat; });
+      activePax = unseated.length ? unseated[0] : draft.selected[0];
+      draft.seatsReady = true;
+      draft.lounge.holder = draft.selected[0];
+    }
+    if (draft.selected.indexOf(activePax) === -1) { activePax = draft.selected[0]; }
+    initLounge();
+    renderSeats();
+    goTo(4);
+  }
+
+  function firstName(i) { return booking.passengers[i].name.split(" ")[0]; }
+
+  function renderPills() {
+    const box = $("seatPills");
+    box.innerHTML = "";
+    draft.selected.forEach(function (i) {
+      const pill = el("button", "pill");
+      pill.type = "button";
+      pill.setAttribute("aria-pressed", i === activePax ? "true" : "false");
+      pill.appendChild(el("span", null, booking.passengers[i].name));
+      const seat = draft.pax[i].seat;
+      pill.appendChild(el("span", "seatchip" + (seat ? " set" : ""), seat || "No seat"));
+      pill.addEventListener("click", function () { activePax = i; renderSeats(); });
+      box.appendChild(pill);
+    });
+  }
+
+  function renderSeats() {
+    renderPills();
+    buildSeatMap();
+    const seat = draft.pax[activePax].seat;
+    $("seatNote").textContent = seat
+      ? firstName(activePax) + ": seat " + seat
+      : "Choose a seat for " + firstName(activePax);
+    renderSummary();
+  }
+
+  function addCell(parent, className, text) { parent.appendChild(el("span", className, text)); }
+
+  function buildSeatMap() {
+    const map = $("seatMap");
+    map.innerHTML = "";
+    const unavailable = unavailableSeats();
+
+    ["", "A", "B", "C", "", "D", "E", "F"].forEach(function (letter) { addCell(map, "colhead", letter); });
+
+    for (let row = 10; row <= 18; row++) {
+      addCell(map, "rowno", String(row));
+      ["A", "B", "C", "", "D", "E", "F"].forEach(function (letter) {
+        if (letter === "") { addCell(map, "aisle", ""); return; }
+        const seat = row + letter;
+        const extra = EXTRA_LEGROOM_ROWS.indexOf(row) !== -1;
+        const owner = ownerOf(seat);
+        const btn = el("button", "seat" + (extra ? " xl" : ""), letter);
+        btn.type = "button";
+        btn.dataset.seat = seat;
+
+        let state = "available";
+        if (owner === activePax) { btn.classList.add("selected"); state = "selected"; }
+        else if (owner !== undefined) {
+          btn.classList.add("other");
+          btn.disabled = true;
+          btn.textContent = initials(booking.passengers[owner].name);
+          state = "taken by " + firstName(owner);
+        } else if (unavailable.has(seat)) { btn.disabled = true; state = "taken"; }
+
+        btn.setAttribute("aria-label", "Seat " + seat + (extra ? ", extra legroom" : "") + ", " + state);
+        btn.setAttribute("aria-pressed", owner === activePax ? "true" : "false");
+        btn.addEventListener("click", function () { chooseSeat(seat); });
+        map.appendChild(btn);
+      });
+    }
+  }
+
+  function chooseSeat(seat) {
+    const d = draft.pax[activePax];
+    if (d.seat === seat) {
+      d.seat = ""; // tapping your own seat again clears it
+    } else {
+      d.seat = seat;
+      // move on to the next passenger who still needs a seat
+      const n = draft.selected.length;
+      const start = draft.selected.indexOf(activePax);
+      for (let k = 1; k < n; k++) {
+        const next = draft.selected[(start + k) % n];
+        if (!draft.pax[next].seat) { activePax = next; break; }
+      }
+    }
+    renderSeats();
+  }
+
+  // Give seats to everyone who has none. Try to keep a group together.
+  function autoAssign() {
+    const need = draft.selected.filter(function (i) { return !draft.pax[i].seat; });
+    if (need.length === 0) { return 0; }
+    const bad = unavailableSeats();
+    const free = function (seat) { return !bad.has(seat) && ownerOf(seat) === undefined; };
+    const rows = [12, 13, 14, 15, 16, 17, 18, 10, 11];
+    let picked = null;
+
+    if (need.length > 1) {
+      outer:
+      for (let r = 0; r < rows.length; r++) {
+        const blocks = ["ABC", "DEF"];
+        for (let b = 0; b < blocks.length; b++) {
+          for (let s = 0; s + need.length <= 3; s++) {
+            const seats = [];
+            for (let k = 0; k < need.length; k++) { seats.push(rows[r] + blocks[b][s + k]); }
+            if (seats.every(free)) { picked = seats; break outer; }
+          }
+        }
+      }
+    }
+    if (!picked) {
+      picked = [];
+      rows.forEach(function (row) {
+        "ABCDEF".split("").forEach(function (letter) {
+          const seat = row + letter;
+          if (picked.length < need.length && free(seat)) { picked.push(seat); }
+        });
+      });
+    }
+    need.forEach(function (i, k) { draft.pax[i].seat = picked[k] || ""; });
+    return need.length;
+  }
+
+  $("autoSeat").addEventListener("click", function () {
+    const count = autoAssign();
+    toast(count ? "Seats assigned for " + count + (count === 1 ? " passenger." : " passengers.") : "Everyone already has a seat.");
+    renderSeats();
+  });
+
+  $("back4").addEventListener("click", function () { showDetails(); });
+
+  // ---------- Lounge access (demo cards) ----------
+  let loungeReady = false;
+
+  function initLounge() {
+    if (!loungeReady) {
+      CARDS.forEach(function (c) {
+        const option = el("option", null, c.name);
+        option.value = c.id;
+        $("cardType").appendChild(option);
+      });
+      $("cardType").addEventListener("change", function () { draft.lounge.cardId = this.value; updateLounge(); });
+      $("loungeHolder").addEventListener("change", function () { draft.lounge.holder = Number(this.value); updateLounge(); });
+      $("cardLast4").addEventListener("input", function () {
+        this.value = this.value.replace(/\D/g, "").slice(0, 4);
+        draft.lounge.last4 = this.value;
+      });
+      [["svcBoard", "board"], ["svcFast", "fast"], ["svcAssist", "assist"]].forEach(function (x) {
+        $(x[0]).addEventListener("change", function () { draft.services[x[1]] = this.checked; });
+      });
+      loungeReady = true;
+    }
+    const holder = $("loungeHolder");
+    holder.innerHTML = "";
+    draft.selected.forEach(function (i) {
+      const option = el("option", null, booking.passengers[i].name);
+      option.value = String(i);
+      holder.appendChild(option);
+    });
+    if (draft.selected.indexOf(draft.lounge.holder) === -1) { draft.lounge.holder = draft.selected[0]; }
+    holder.value = String(draft.lounge.holder);
+    $("holderField").hidden = draft.selected.length < 2;
+    $("cardType").value = draft.lounge.cardId;
+    $("cardLast4").value = draft.lounge.last4;
+    $("svcBoard").checked = draft.services.board; $("svcFast").checked = draft.services.fast; $("svcAssist").checked = draft.services.assist;
+    updateLounge();
+  }
+
+  function quarterEnd(d) {
+    const q = Math.floor(d.getMonth() / 3);
+    return new Date(d.getFullYear(), q * 3 + 3, 0, 23, 59, 0);
+  }
+
+  // Decide what the chosen card gives at the departure airport.
+  // Returns { status: "none" | "notEligible" | "applied", text, ... }
+  function servicesList(sv) {
+    const out = [];
+    if (sv.board) { out.push("Priority boarding"); }
+    if (sv.fast) { out.push("Fast-track security"); }
+    if (sv.assist) { out.push("Bag and gate assistance"); }
+    return out;
+  }
+
+  function loungeDecision(cardId, b) {
+    const card = CARDS.find(function (c) { return c.id === cardId; });
+    if (!card || card.id === "none") { return { status: "none", text: "" }; }
+    if (!card.benefit) { return { status: "notEligible", text: "This card has no free lounge benefit." }; }
+    if (card.spend < card.minSpend) {
+      return { status: "notEligible", text: "Not eligible yet: you have spent " + rupees(card.spend) +
+        " on this card this quarter and it needs " + rupees(card.minSpend) + "." };
+    }
+    if (card.left === 0) {
+      return { status: "notEligible", text: "You have used all " + card.perQuarter + " free lounge visits for this quarter." };
+    }
+    const lounge = LOUNGES[b.fromCode];
+    if (!lounge) { return { status: "notEligible", text: "There is no partner lounge at " + b.fromCity + "." }; }
+    if (lounge.terminal !== b.terminal) {
+      return { status: "notEligible", text: "The partner lounge is in " + terminalName(lounge.terminal) +
+        " but your flight leaves from " + terminalName(b.terminal) + ". Lounge access works only in the departure terminal." };
+    }
+    return {
+      status: "applied",
+      lounge: lounge,
+      card: card,
+      validFrom: new Date(b.departure.getTime() - LOUNGE_HOURS_BEFORE * 3600000),
+      validUntil: quarterEnd(b.departure),
+      text: "Free lounge access: " + lounge.name + ", " + lounge.where + ". Uses 1 of your " + card.left +
+        " free visits left this quarter. Entry opens " + LOUNGE_HOURS_BEFORE + " hours before departure; stay up to " +
+        LOUNGE_STAY_HOURS + " hours."
+    };
+  }
+
+  function updateLounge() {
+    const box = $("loungeResult");
+    $("cardField").hidden = (draft.lounge.cardId === "none");
+    $("cardError").textContent = "";
+    $("cardLast4").removeAttribute("aria-invalid");
+
+    const d = loungeDecision(draft.lounge.cardId, booking);
+    box.hidden = (d.status === "none");
+    box.className = "notice " + (d.status === "applied" ? "open" : "warn");
+    box.textContent = d.text;
+    renderSummary();
+  }
+
+  function makeVoucher(seed) {
+    let h1 = 2166136261, h2 = 5381;
+    for (let k = 0; k < seed.length; k++) {
+      const c = seed.charCodeAt(k);
+      h1 ^= c; h1 = Math.imul(h1, 16777619) >>> 0;
+      h2 = ((h2 << 5) + h2 + c) >>> 0;
+    }
+    const s = (h1.toString(36) + h2.toString(36) + "00000000000").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+    return "SKL-" + s.slice(0, 4) + "-" + s.slice(4, 8) + "-" + s.slice(8, 12);
+  }
+
+  $("next4").addEventListener("click", function () {
+    // Lounge: if a card is chosen, ask for its last 4 digits (never the full number)
+    if (draft.lounge.cardId !== "none" && !/^\d{4}$/.test($("cardLast4").value)) {
+      setError("cardLast4", "cardError", "Enter the last 4 digits of your card.");
+      $("cardLast4").focus();
+      return;
+    }
+    // Skipped seats are assigned automatically, like most airlines do
+    const assigned = autoAssign();
+    if (assigned) { toast("Seats assigned automatically for " + assigned + (assigned === 1 ? " passenger." : " passengers.")); }
+    showReview();
+  });
+
+  // =====================================================
+  // STEP 5: Review and declarations
+  // =====================================================
+  function reviewRow(key, value) {
+    const row = el("div", "row");
+    row.appendChild(el("span", "k", key));
+    row.appendChild(el("span", "v", value));
+    return row;
+  }
+  function reviewHead(title, goBack) {
+    const row = el("div", "row head");
+    row.appendChild(el("span", null, title));
+    const btn = el("button", null, "Edit");
+    btn.type = "button";
+    btn.addEventListener("click", goBack);
+    row.appendChild(btn);
+    return row;
+  }
+
+  function showReview() {
+    const body = $("reviewBody");
+    body.innerHTML = "";
+
+    draft.selected.forEach(function (i) {
+      const d = draft.pax[i];
+      const p = booking.passengers[i];
+      const block = el("div", "review");
+      block.appendChild(reviewHead(p.name + " (" + p.type + ")", showDetails));
+      block.appendChild(reviewRow("Seat", d.seat));
+      block.appendChild(reviewRow("Checked bags", d.bags === "0" ? "None" : d.bags));
+      block.appendChild(reviewRow("Meal", d.meal));
+      block.appendChild(reviewRow("Document", booking.international
+        ? "Passport •••• " + d.passport.slice(-4) + ", " + d.nation
+        : d.idType + " •••• " + d.idNumber.slice(-4)));
+      body.appendChild(block);
+    });
+
+    const contact = el("div", "review");
+    contact.appendChild(reviewHead("Contact", showDetails));
+    contact.appendChild(reviewRow("Mobile", draft.contact.phone));
+    contact.appendChild(reviewRow("Email", draft.contact.email));
+    body.appendChild(contact);
+
+    const decision = loungeDecision(draft.lounge.cardId, booking);
+    const lounge = el("div", "review");
+    lounge.appendChild(reviewHead("Lounge access", function () { goTo(4); }));
+    if (decision.status === "applied") {
+      lounge.appendChild(reviewRow("Lounge", decision.lounge.name + ", " + decision.lounge.where));
+      lounge.appendChild(reviewRow("Cardholder", booking.passengers[draft.lounge.holder].name));
+      lounge.appendChild(reviewRow("Card", decision.card.name + " •••• " + draft.lounge.last4));
+    } else {
+      lounge.appendChild(reviewRow("Lounge", decision.status === "none" ? "Not selected" : "Not applied. " + decision.text));
+    }
+    body.appendChild(lounge);
+
+    const svcs = servicesList(draft.services);
+    const svcBox = el("div", "review");
+    svcBox.appendChild(reviewHead("Priority services", function () { goTo(4); }));
+    svcBox.appendChild(reviewRow("Services", svcs.length ? svcs.join(", ") : "None selected"));
+    body.appendChild(svcBox);
+
+    $("dgAck").checked = false;
+    $("termsAck").checked = false;
+    $("visaAck").checked = false;
+    $("visaField").hidden = !booking.international;
+    $("ackError").textContent = "";
+    goTo(5);
+  }
+
+  $("back5").addEventListener("click", function () { goTo(4); });
+
+  $("completeBtn").addEventListener("click", function () {
+    const needed = $("dgAck").checked && $("termsAck").checked && (!booking.international || $("visaAck").checked);
+    if (!needed) {
+      $("ackError").textContent = "Please accept all the declarations to complete check-in.";
+      return;
+    }
+    $("ackError").textContent = "";
+
+    const b = booking;
+    const rec = store.checkins[b.pnr] || { passengers: {}, contact: {}, lounge: null, international: b.international };
+    const now = new Date().toISOString();
+
+    draft.selected.forEach(function (i) {
+      const d = draft.pax[i];
+      rec.passengers[i] = {
+        seat: d.seat,
+        bags: d.bags,
+        meal: d.meal,
+        doc: b.international ? "Passport •••• " + d.passport.slice(-4) : d.idType + " •••• " + d.idNumber.slice(-4),
+        at: now
+      };
+    });
+    rec.contact = draft.contact;
+    rec.services = { board: draft.services.board, fast: draft.services.fast, assist: draft.services.assist };
+    rec.international = b.international;
+
+    const decision = loungeDecision(draft.lounge.cardId, b);
+    if (decision.status === "applied") {
+      const holder = draft.lounge.holder;
+      rec.lounge = {
+        status: "applied",
+        holder: holder,
+        cardName: decision.card.name,
+        cardLast4: draft.lounge.last4,
+        loungeName: decision.lounge.name,
+        where: decision.lounge.where,
+        voucher: makeVoucher(b.pnr + holder + draft.lounge.last4),
+        validFrom: decision.validFrom.toISOString(),
+        validUntil: decision.validUntil.toISOString()
+      };
+    } else if (!rec.lounge) {
+      rec.lounge = { status: decision.status, cardLast4: draft.lounge.cardId === "none" ? "" : draft.lounge.last4 };
+    }
+
+    store.checkins[b.pnr] = rec;
+    saveStore();
+    showPasses(true);
+  });
+
+  // =====================================================
+  // STEP 6: Boarding passes
+  // =====================================================
+  function passDetail(parent, key, value) {
+    const wrap = el("div");
+    wrap.appendChild(el("dt", null, key));
+    wrap.appendChild(el("dd", null, value));
+    parent.appendChild(wrap);
+  }
+
+  function buildPass(b, idx) {
+    const rec = record(b);
+    const mine = rec.passengers[idx];
+    const p = b.passengers[idx];
+    const boarding = new Date(b.departure.getTime() - BOARDING_BEFORE * 60000);
+    const lounge = rec.lounge && rec.lounge.status === "applied" && rec.lounge.holder === idx ? rec.lounge : null;
+
+    const pass = el("div", "pass");
+
+    const top = el("div", "pass-top");
+    top.appendChild(el("span", "t", b.international ? "SkyCheck Check-in Confirmation" : "SkyCheck Boarding Pass"));
+    const chip = el("span", "chip-mark"); chip.setAttribute("aria-hidden", "true");
+    top.appendChild(chip);
+    top.appendChild(el("span", null, b.flight));
+    pass.appendChild(top);
+
+    const body = el("div", "pass-body");
+    const main = el("div", "pass-main");
+    const name = el("p", "pass-name", p.name);
+    name.appendChild(el("span", null, p.type));
+    main.appendChild(name);
+
+    const route = el("div", "route");
+    [["city", b.fromCode, b.fromCity], null, ["city right", b.toCode, b.toCity]].forEach(function (c) {
+      if (c === null) {
+        const plane = el("div", "plane");
+        plane.setAttribute("aria-hidden", "true");
+        plane.appendChild(el("span", "line"));
+        const ic = el("span", "icon");
+        ic.appendChild(icon("plane"));
+        plane.appendChild(ic);
+        route.appendChild(plane);
+        return;
+      }
+      const city = el("div", c[0]);
+      city.appendChild(el("span", "code", c[1]));
+      city.appendChild(el("span", "name", c[2]));
+      route.appendChild(city);
+    });
+    main.appendChild(route);
+
+    const dl = el("dl", "details");
+    passDetail(dl, "Date", fmtDate(b.departure));
+    passDetail(dl, "Boarding", fmtTime(boarding));
+    passDetail(dl, "Departure", fmtTime(b.departure));
+    passDetail(dl, "Seat", mine.seat);
+    passDetail(dl, "Terminal", b.terminal);
+    passDetail(dl, "Checked bags", mine.bags === "0" ? "None" : mine.bags);
+    passDetail(dl, "Meal", mine.meal);
+    passDetail(dl, "PNR", b.pnr);
+    passDetail(dl, "Lounge", lounge ? "Free entry" : "Not applied");
+    main.appendChild(dl);
+
+    b.passengers.forEach(function (q) {
+      if (q.type === "Infant" && q.infantOf === idx) {
+        main.appendChild(el("p", "pass-note", "Infant travelling with you: " + q.name + " (checked in with this pass)."));
+      }
+    });
+
+    const sl = rec.services ? servicesList(rec.services) : [];
+    if (sl.length) {
+      main.appendChild(el("p", "pass-note priority", "Priority: " + sl.join(", ") + "."));
+    }
+    if (lounge) {
+      const note = el("p", "pass-note lounge");
+      note.appendChild(el("span", null, lounge.loungeName + ", " + lounge.where + ". Valid from " +
+        fmtDate(new Date(lounge.validFrom)) + ", " + fmtTime(new Date(lounge.validFrom)) +
+        " until departure (stay up to " + LOUNGE_STAY_HOURS + " hours, departure terminal only). Voucher code: "));
+      note.appendChild(el("strong", null, lounge.voucher));
+      note.appendChild(el("span", null, ". Valid until " + fmtDate(new Date(lounge.validUntil)) + "."));
+      main.appendChild(note);
+    }
+    body.appendChild(main);
+
+    const side = el("div", "pass-qr");
+    if (b.international) {
+      side.appendChild(icon("shield"));
+      side.appendChild(el("p", "counter-note", "Take this confirmation and your passport to the airline counter to collect your boarding pass."));
+    } else {
+      const qrbox = el("div", "qrbox");
+      qrbox.setAttribute("role", "img");
+      qrbox.setAttribute("aria-label", "QR code for this boarding pass");
+      try {
+        const qr = qrcode(0, "M");
+        qr.addData(["SKYCHECK", b.pnr, b.flight, b.fromCode + "-" + b.toCode, mine.seat, p.name].join("|"));
+        qr.make();
+        qrbox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); // library output only
+      } catch (e) {
+        qrbox.textContent = "QR unavailable";
+      }
+      side.appendChild(qrbox);
+      side.appendChild(el("span", "note", "Scan at the gate"));
+    }
+    body.appendChild(side);
+    pass.appendChild(body);
+    return pass;
+  }
+
+  function showPasses(fresh) {
+    const b = booking;
+    const rec = record(b);
+    $("h-step6").textContent = b.international ? "Check-in complete" : "You are checked in";
+    $("passHint").textContent = b.international
+      ? "International flight: collect your boarding pass at the airline counter after document verification."
+      : "Show your boarding pass at security and at the gate. Checked bags go to the bag drop counter.";
+
+    const list = $("passList");
+    list.innerHTML = "";
+    adults(b).forEach(function (i) { if (isChecked(b, i)) { list.appendChild(buildPass(b, i)); } });
+
+    $("remainingBtn").hidden = allChecked(b);
+    $("emailForm").hidden = true;
+    $("emailTo").value = rec && rec.contact ? rec.contact.email : "";
+    $("emailToError").textContent = "";
+    goTo(6);
+    if (fresh) { playTakeoff(); }
+  }
+
+  $("printBtn").addEventListener("click", function () { window.print(); });
+
+  $("walletBtn").addEventListener("click", function () {
+    toast("Added to your wallet (demo). A real airline issues a signed Apple Wallet or Google Wallet pass.");
+  });
+
+  $("emailBtn").addEventListener("click", function () {
+    $("emailForm").hidden = !$("emailForm").hidden;
+    if (!$("emailForm").hidden) { $("emailTo").focus(); }
+  });
+
+  $("emailForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const address = $("emailTo").value.trim();
+    const ok = setError("emailTo", "emailToError",
+      address === "" ? "Enter an email address."
+      : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(address) ? "Enter a valid email address." : "");
+    if (!ok) { return; }
+    toast("Boarding pass sent to " + address + " (demo: nothing is actually emailed).");
+    $("emailForm").hidden = true;
+  });
+
+  $("remainingBtn").addEventListener("click", function () { showTrip(booking); });
+
+  $("anotherBtn").addEventListener("click", function () {
+    $("lookupForm").reset();
+    $("modePnr").dispatchEvent(new Event("change"));
+    $("lookupError").textContent = "";
+    clearErrors($("lookupForm"));
+    booking = null;
+    draft = null;
+    goTo(1);
+  });
+
+  // =====================================================
+  // Trip summary (steps 2 to 5)
+  // =====================================================
+  function renderSummary() {
+    if (!booking || !draft) { return; }
+    const b = booking;
+    $("sFrom").textContent = b.fromCode;
+    $("sTo").textContent = b.toCode;
+    $("sFlight").textContent = b.flight + ", " + (b.international ? "international" : "domestic");
+    $("sWhen").textContent = fmtDate(b.departure) + ", " + fmtTime(b.departure);
+
+    const list = $("sPax");
+    list.innerHTML = "";
+    const show = draft.selected.length ? draft.selected : adults(b).filter(function (i) { return !isChecked(b, i); });
+    show.forEach(function (i) {
+      const li = el("li");
+      li.appendChild(el("span", null, b.passengers[i].name));
+      const seat = draft.pax[i] ? draft.pax[i].seat : "";
+      li.appendChild(el("span", "tag" + (seat ? " gold" : ""), seat || "—"));
+      list.appendChild(li);
+    });
+
+    const d = loungeDecision(draft.lounge.cardId, b);
+    $("sLounge").textContent = d.status === "applied" ? "Free entry, " + d.lounge.name
+      : d.status === "notEligible" ? "Not applied" : "Not selected";
+  }
+
+  // Step 1 is already visible in index.html, so nothing else to start.
+})();
+
+</script>
+</body>
+</html>

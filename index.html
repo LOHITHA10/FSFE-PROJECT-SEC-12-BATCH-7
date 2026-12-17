@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SkyCheck is an online airline check-in portal: find your booking, choose passengers and seats, and get your boarding pass.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&display=swap">
+  <title>SkyCheck | Airlines Online Check-In Portal</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body id="top">
+
+  <!-- Icon set (outline icons, drawn once and reused with <use>) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+    <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/><path d="M8 18V6"/><path d="M16 18V6"/><path d="M10 6V4a2 2 0 0 1 2-2 2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  </svg>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="sky" aria-hidden="true">
+      <span class="glow g1"></span>
+      <span class="glow g2"></span>
+      <svg class="hero-plane"><use href="#i-plane"/></svg>
+    </div>
+
+    <nav class="nav container wide" aria-label="Main">
+      <a class="brand" href="#top"><span class="logo"><svg class="ico"><use href="#i-plane"/></svg></span> SkyCheck</a>
+      <div class="links">
+        <a href="#checkin">Check in</a>
+        <a href="#how">How it works</a>
+        <a href="#types">Check-in types</a>
+        <a href="#lounge">Lounge access</a>
+        <a href="#faq">Help</a>
+      </div>
+    </nav>
+
+    <div class="hero-inner container">
+      <p class="eyebrow">Private online check-in</p>
+      <h1>SkyCheck: Online Check-In</h1>
+      <p class="tagline">Skip the queue. Start your journey.</p>
+      <p class="sub">Unhurried, discreet and complete. Find your booking, choose your seats and your services, and receive your boarding pass in minutes.</p>
+      <span class="rule" aria-hidden="true"></span>
+      <a href="#checkin" class="btn gold">Begin check-in</a>
+      <ul class="stats">
+        <li><strong>48 h</strong><span>check-in opens before departure</span></li>
+        <li><strong>60 min</strong><span>closes before departure (domestic)</span></li>
+        <li><strong>Family</strong><span>check in a whole booking together</span></li>
+        <li><strong>0 queues</strong><span>no counter for cabin-bag trips</span></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <div class="container wide">
+      <div class="panel" id="checkin">
+
+        <ol class="stepper" id="stepper" aria-label="Check-in progress">
+          <li class="current" aria-current="step"><span class="dot">1</span><span class="label">Find</span></li>
+          <li><span class="dot">2</span><span class="label">Trip</span></li>
+          <li><span class="dot">3</span><span class="label">Details</span></li>
+          <li><span class="dot">4</span><span class="label">Seats</span></li>
+          <li><span class="dot">5</span><span class="label">Review</span></li>
+          <li><span class="dot">6</span><span class="label">Pass</span></li>
+        </ol>
+
+        <div class="layout" id="layout">
+          <div class="main-col">
+
+            <!-- STEP 1: Find booking -->
+            <section id="step1" class="step" aria-labelledby="h-step1">
+              <h2 id="h-step1">Find your booking</h2>
+              <p class="hint">Use your booking reference or your e-ticket number, together with the last name on the ticket.</p>
+
+              <form id="lookupForm" class="ticket" novalidate>
+                <div class="ticket-paper">
+                  <div class="ticket-head">
+                    <span class="t-brand"><svg class="ico"><use href="#i-plane"/></svg> SkyCheck</span>
+                    <span class="t-kind">Electronic ticket</span>
+                    <span class="t-admit">Admit one</span>
+                  </div>
+
+                  <div class="ticket-body">
+                    <div class="ticket-main">
+                      <fieldset class="segmented">
+                        <legend class="sr-only">Find booking by</legend>
+                        <input type="radio" name="mode" id="modePnr" value="pnr" checked>
+                        <label for="modePnr">Booking reference (PNR)</label>
+                        <input type="radio" name="mode" id="modeTicket" value="ticket">
+                        <label for="modeTicket">E-ticket number</label>
+                      </fieldset>
+
+                      <div class="tfields">
+                        <div class="field">
+                          <label for="pnr" id="idLabel">Booking reference (PNR)</label>
+                          <input id="pnr" name="pnr" type="text" autocomplete="off"
+                                 placeholder="e.g. ABC123" aria-describedby="pnrError" required>
+                          <p class="error" id="pnrError" role="alert"></p>
+                        </div>
+                        <div class="field">
+                          <label for="lastName">Last name</label>
+                          <input id="lastName" name="lastName" type="text" autocomplete="family-name"
+                                 placeholder="As on your ticket" aria-describedby="lastNameError" required>
+                          <p class="error" id="lastNameError" role="alert"></p>
+                        </div>
+                      </div>
+                      <p class="error form-error" id="lookupError" role="alert"></p>
+                    </div>
+
+                    <div class="ticket-stub">
+                      <span class="stub-label">Check-in</span>
+                      <span class="barcode" aria-hidden="true"></span>
+                      <button type="submit" class="btn primary wide">Retrieve booking</button>
+                      <span class="stub-fine">Keep this stub ready</span>
+                    </div>
+                  </div>
+                </div>
+              </form>
+
+              <details class="demo">
+                <summary>Demo bookings to try</summary>
+                <p class="hint">Sample data. Each booking shows a different situation that real airlines handle.</p>
+                <div class="table-wrap">
+                  <table id="demoTable">
+                    <thead><tr><th>PNR</th><th>E-ticket</th><th>Last name</th><th>What happens</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <button type="button" class="btn link" id="resetDemo">Reset demo check-ins</button>
+              </details>
+            </section>
+
+            <!-- STEP 2: Trip and passengers -->
+            <section id="step2" class="step" aria-labelledby="h-step2" hidden>
+              <h2 id="h-step2">Your trip</h2>
+              <p class="greet" id="greet"></p>
+              <div id="windowMsg" class="notice" role="status"></div>
+
+              <div class="flight-card">
+                <div class="route">
+                  <div class="city"><span class="code" id="fFrom"></span><span class="name" id="fFromCity"></span></div>
+                  <div class="plane" aria-hidden="true"><span class="line"></span><span class="icon"><svg class="ico"><use href="#i-plane"/></svg></span></div>
+                  <div class="city right"><span class="code" id="fTo"></span><span class="name" id="fToCity"></span></div>
+                </div>
+                <dl class="details">
+                  <div><dt>Flight</dt><dd id="fFlight"></dd></div>
+                  <div><dt>Date</dt><dd id="fDate"></dd></div>
+                  <div><dt>Departure</dt><dd id="fTime"></dd></div>
+                  <div><dt>Terminal</dt><dd id="fTerminal"></dd></div>
+                  <div><dt>PNR</dt><dd id="fPnr"></dd></div>
+                  <div><dt>Type</dt><dd id="fType"></dd></div>
+                </dl>
+              </div>
+
+              <h3 class="sub-h">Passengers</h3>
+              <p class="note" id="paxHint">Select the passengers you want to check in now.</p>
+              <ul class="paxlist" id="paxList"></ul>
+              <p class="error" id="paxError" role="alert"></p>
+
+              <div class="actions">
+                <button type="button" class="btn secondary" id="back2">Back</button>
+                <div class="actions-right">
+                  <button type="button" class="btn secondary" id="payBtn" hidden>Pay now (demo)</button>
+                  <button type="button" class="btn primary" id="continueBtn">Continue</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- STEP 3: Passenger details -->
+            <section id="step3" class="step" aria-labelledby="h-step3" hidden>
+              <h2 id="h-step3">Passenger details</h2>
+              <p class="hint">Confirm contact details and travel documents for each passenger.</p>
+
+              <form id="detailsForm" novalidate>
+                <h3 class="sub-h">Contact</h3>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="phone">Mobile number</label>
+                    <input id="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national"
+                           placeholder="10-digit number" aria-describedby="phoneError" required>
+                    <p class="error" id="phoneError" role="alert"></p>
+                  </div>
+                  <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" autocomplete="email"
+                           placeholder="name@example.com" aria-describedby="emailError" required>
+                    <p class="error" id="emailError" role="alert"></p>
+                  </div>
+                </div>
+
+                <div id="paxCards"></div>
+
+                <div class="actions">
+                  <button type="button" class="btn secondary" id="back3">Back</button>
+                  <button type="submit" class="btn primary">Continue to seats</button>
+                </div>
+              </form>
+            </section>
+
+            <!-- STEP 4: Seats and lounge -->
+            <section id="step4" class="step" aria-labelledby="h-step4" hidden>
+              <h2 id="h-step4">Seats and extras</h2>
+              <p class="hint">Choose a passenger, then tap a seat. If you skip this, seats are assigned for you.</p>
+
+              <div class="pills" id="seatPills" role="group" aria-label="Choose passenger to seat"></div>
+
+              <div class="seatmap-wrap">
+                <div class="nose" aria-hidden="true">Front of aircraft</div>
+                <div class="seatmap" id="seatMap" role="group" aria-label="Seat map"></div>
+              </div>
+              <div class="legend" aria-hidden="true">
+                <span><i class="lg free"></i>Available</span>
+                <span><i class="lg xl"></i>Extra legroom</span>
+                <span><i class="lg taken"></i>Taken</span>
+                <span><i class="lg sel"></i>Selected</span>
+              </div>
+              <p class="note center" id="seatNote" aria-live="polite"></p>
+              <p class="center"><button type="button" class="btn link" id="autoSeat">Assign seats automatically</button></p>
+
+              <fieldset class="lounge">
+                <legend><svg class="ico"><use href="#i-coffee"/></svg> Airport lounge access (optional)</legend>
+                <p class="note">Pick the debit card that may include lounge access. Demo cards only: real eligibility depends on your bank.</p>
+                <div class="grid-2">
+                  <div class="field" id="holderField" hidden>
+                    <label for="loungeHolder">Cardholder</label>
+                    <select id="loungeHolder"></select>
+                  </div>
+                  <div class="field">
+                    <label for="cardType">Debit card</label>
+                    <select id="cardType"></select>
+                  </div>
+                  <div class="field" id="cardField" hidden>
+                    <label for="cardLast4">Last 4 digits of the card</label>
+                    <input id="cardLast4" type="text" inputmode="numeric" maxlength="4" autocomplete="off"
+                           placeholder="e.g. 1234" aria-describedby="cardError">
+                    <p class="error" id="cardError" role="alert"></p>
+                    <p class="note">We never ask for the full card number, expiry or CVV.</p>
+                  </div>
+                </div>
+                <div id="loungeResult" class="notice" role="status" hidden></div>
+              </fieldset>
+
+              <fieldset class="lounge prive">
+                <legend><svg class="ico"><use href="#i-star"/></svg> Priority services (optional)</legend>
+                <p class="note">Demo services shown on your pass. A real airline offers these only to eligible tickets and members.</p>
+                <div class="field check"><input type="checkbox" id="svcBoard"><label for="svcBoard">Priority boarding <span class="note">Board in the first group</span></label></div>
+                <div class="field check"><input type="checkbox" id="svcFast"><label for="svcFast">Fast-track security <span class="note">Use the priority lane</span></label></div>
+                <div class="field check"><input type="checkbox" id="svcAssist"><label for="svcAssist">Bag and gate assistance <span class="note">Help from the counter to the gate</span></label></div>
+              </fieldset>
+
+              <div class="actions">
+                <button type="button" class="btn secondary" id="back4">Back</button>
+                <button type="button" class="btn primary" id="next4">Review check-in</button>
+              </div>
+            </section>
+
+            <!-- STEP 5: Review and declarations -->
+            <section id="step5" class="step" aria-labelledby="h-step5" hidden>
+              <h2 id="h-step5">Review and confirm</h2>
+              <p class="hint">Check everything once more. You can go back to change anything.</p>
+
+              <div id="reviewBody"></div>
+
+              <h3 class="sub-h">Declarations</h3>
+              <div class="acks">
+                <div class="field check">
+                  <input id="dgAck" type="checkbox">
+                  <label for="dgAck">I am not carrying dangerous goods in my cabin or checked baggage.</label>
+                </div>
+                <details class="dg">
+                  <summary>See what counts as dangerous goods</summary>
+                  <ul>
+                    <li>Explosives, fireworks, flares and ammunition</li>
+                    <li>Flammable liquids and gases, lighter fuel, paint and aerosols above the allowed limit</li>
+                    <li>Compressed gas cylinders, including camping gas and e-cigarette refills in bulk</li>
+                    <li>Corrosive, toxic or radioactive materials, including mercury and some chemicals</li>
+                    <li>Power banks and spare lithium batteries must travel in the cabin bag, never in checked baggage</li>
+                  </ul>
+                  <p class="note">Summary only. Always follow your airline's and the airport security authority's current rules.</p>
+                </details>
+                <div class="field check">
+                  <input id="termsAck" type="checkbox">
+                  <label for="termsAck">I accept the conditions of carriage and agree that my details may be used for this check-in.</label>
+                </div>
+                <div class="field check" id="visaField" hidden>
+                  <input id="visaAck" type="checkbox">
+                  <label for="visaAck">I hold a valid passport and any visa needed for my destination.</label>
+                </div>
+              </div>
+              <p class="error" id="ackError" role="alert"></p>
+
+              <div class="actions">
+                <button type="button" class="btn secondary" id="back5">Back</button>
+                <button type="button" class="btn primary" id="completeBtn">Complete check-in</button>
+              </div>
+            </section>
+
+            <!-- STEP 6: Boarding passes -->
+            <section id="step6" class="step" aria-labelledby="h-step6" hidden>
+              <div class="success">
+                <span class="tick" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span>
+                <div>
+                  <h2 id="h-step6">You are checked in</h2>
+                  <p class="hint" id="passHint">Show your boarding pass at security and at the gate.</p>
+                </div>
+              </div>
+
+              <div id="passList"></div>
+
+              <div class="pass-actions no-print">
+                <button type="button" class="btn secondary" id="printBtn"><svg class="ico"><use href="#i-print"/></svg> Print or save as PDF</button>
+                <button type="button" class="btn secondary" id="walletBtn"><svg class="ico"><use href="#i-wallet"/></svg> Add to wallet</button>
+                <button type="button" class="btn secondary" id="emailBtn"><svg class="ico"><use href="#i-mail"/></svg> Email pass</button>
+              </div>
+              <form id="emailForm" class="emailform no-print" hidden novalidate>
+                <label for="emailTo">Send to</label>
+                <div class="emailrow">
+                  <input id="emailTo" type="email" placeholder="name@example.com" aria-describedby="emailToError">
+                  <button type="submit" class="btn primary">Send</button>
+                </div>
+                <p class="error" id="emailToError" role="alert"></p>
+              </form>
+
+              <div class="actions no-print">
+                <button type="button" class="btn secondary" id="remainingBtn" hidden>Check in remaining passengers</button>
+                <button type="button" class="btn primary" id="anotherBtn">Check in another booking</button>
+              </div>
+            </section>
+
+          </div>
+
+          <!-- Trip summary (steps 2 to 5) -->
+          <aside class="summary" id="summary" aria-label="Trip summary" hidden>
+            <h3>Trip summary</h3>
+            <p class="s-route"><span id="sFrom"></span><svg class="ico" aria-hidden="true"><use href="#i-plane"/></svg><span id="sTo"></span></p>
+            <p class="s-line" id="sFlight"></p>
+            <p class="s-line" id="sWhen"></p>
+            <p class="s-count"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> Departs in <strong class="js-countdown"></strong></p>
+            <h4>Passengers</h4>
+            <ul class="s-pax" id="sPax"></ul>
+            <h4>Lounge</h4>
+            <p class="s-line" id="sLounge"></p>
+          </aside>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <section class="info" id="how" aria-labelledby="h-how">
+      <div class="container wide">
+        <h2 id="h-how">How it works</h2>
+        <p class="lead">Six short steps replace the queue at the airport counter.</p>
+        <ol class="cards six">
+          <li><span class="num">1</span><h3>Find your booking</h3><p>PNR or e-ticket number, plus last name.</p></li>
+          <li><span class="num">2</span><h3>Check your trip</h3><p>See your flight and pick who to check in.</p></li>
+          <li><span class="num">3</span><h3>Confirm details</h3><p>Contact, ID or passport, bags and meals.</p></li>
+          <li><span class="num">4</span><h3>Choose seats</h3><p>Tap seats on the map, add lounge access.</p></li>
+          <li><span class="num">5</span><h3>Review</h3><p>Check everything and accept the declarations.</p></li>
+          <li><span class="num">6</span><h3>Get your pass</h3><p>Print it, add it to your wallet or email it.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- CHECK-IN TYPES -->
+    <section class="info alt" id="types" aria-labelledby="h-types">
+      <div class="container wide">
+        <h2 id="h-types">Types of check-in</h2>
+        <p class="lead">Airlines offer six ways to check in. SkyCheck covers the first two today.</p>
+        <ul class="cards three">
+          <li><span class="chip ok">Available</span><h3>Web check-in</h3><p>Check in from the airline website with your PNR and last name.</p></li>
+          <li><span class="chip ok">Available</span><h3>Mobile check-in</h3><p>The same flow on your phone, with a pass you can show on screen.</p></li>
+          <li><span class="chip soon">Coming next</span><h3>Kiosk check-in</h3><p>Self-service machines at the airport print your pass and bag tag.</p></li>
+          <li><span class="chip soon">Coming next</span><h3>Counter check-in</h3><p>Airline staff verify your ID, weigh your bags and issue the pass.</p></li>
+          <li><span class="chip later">Future scope</span><h3>Curbside check-in</h3><p>Staff check you in outside the terminal, before you enter.</p></li>
+          <li><span class="chip later">Future scope</span><h3>Biometric check-in</h3><p>Your face replaces paper documents at automated gates.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- LOUNGE EXPLAINED -->
+    <section class="info" id="lounge" aria-labelledby="h-lounge">
+      <div class="container wide">
+        <h2 id="h-lounge">Lounge access with a debit card</h2>
+        <p class="lead">Some banks include airport lounge visits with certain debit cards. Here is how the programmes typically work.</p>
+        <ul class="cards four">
+          <li><span class="ico-wrap"><svg class="ico"><use href="#i-wallet"/></svg></span><h3>Spend to qualify</h3><p>Banks often ask for a minimum card spend in a quarter. ATM, UPI and wallet spends usually do not count.</p></li>
+          <li><span class="ico-wrap"><svg class="ico"><use href="#i-mail"/></svg></span><h3>Claim a voucher</h3><p>Some banks send a claim link after a qualifying quarter. You get a voucher code or QR to show at the lounge.</p></li>
+          <li><span class="ico-wrap"><svg class="ico"><use href="#i-shield"/></svg></span><h3>Entry is checked</h3><p>Lounges verify with a voucher, or a small card authorisation, and often a same-day boarding pass.</p></li>
+          <li><span class="ico-wrap"><svg class="ico"><use href="#i-clock"/></svg></span><h3>Limits apply</h3><p>Departure terminal only, first come first served, and stays are usually limited to two or three hours.</p></li>
+        </ul>
+        <p class="fine">SkyCheck uses made-up cards and lounges to show the idea. Rules differ by bank and change often, so always check your bank's current terms.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="info alt" id="faq" aria-labelledby="h-faq">
+      <div class="container">
+        <h2 id="h-faq">Help and common questions</h2>
+        <div class="faq">
+          <details><summary>When does online check-in open and close?</summary>
+            <p>In SkyCheck it opens 48 hours before departure. It closes 60 minutes before domestic flights and 2 hours before international flights. Real airlines publish their own times, so always check yours.</p></details>
+          <details><summary>Why can't I check in online?</summary>
+            <p>Common reasons: check-in is not open yet or already closed, the booking has a special assistance request, a payment is still pending, or the airline needs documents checked at the counter (often for international flights).</p></details>
+          <details><summary>Can I check in my family together?</summary>
+            <p>Yes. Choose the passengers on the trip screen. Infants travelling with an adult are checked in automatically with that adult.</p></details>
+          <details><summary>What if I do not choose seats?</summary>
+            <p>Seats are assigned automatically when you continue, and you can still see them on your boarding pass.</p></details>
+          <details><summary>Do I need to go to the airport counter?</summary>
+            <p>Only if you have checked baggage to drop, an international flight that needs document verification, or a special assistance request.</p></details>
+          <details><summary>Is my card information safe here?</summary>
+            <p>SkyCheck only asks for the last 4 digits of a card and never the full number, expiry or CVV. Only the last digits of ID documents are stored.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="takeoff" id="takeoff" aria-hidden="true"><svg class="ico"><use href="#i-plane"/></svg></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="site-footer">
+    <div class="container">SkyCheck is a student prototype. All bookings, cards and lounges are sample data.</div>
+  </footer>
+
+  <script src="js/bookings.js"></script>
+  <script src="js/qrcode.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
